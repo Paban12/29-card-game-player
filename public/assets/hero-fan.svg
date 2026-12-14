@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 92" width="170" height="92">
+<defs>
+<path id="sp" d="M50 6C50 6 14 36 14 58C14 72 26 80 38 76C40 76 42 75 44 74C43 83 40 90 34 94L66 94C60 90 57 83 56 74C58 75 60 76 62 76C74 80 86 72 86 58C86 36 50 6 50 6Z"/>
+<path id="ht" d="M50 92C50 92 10 62 10 34C10 20 21 10 33 10C41 10 47 14 50 21C53 14 59 10 67 10C79 10 90 20 90 34C90 62 50 92 50 92Z"/>
+<linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#e4dcc6"/></linearGradient>
+</defs>
+<g transform="translate(6 10) rotate(-22 28 78)"><rect width="56" height="78" rx="6" fill="url(#cf)" stroke="#b9ad88" stroke-width="1.2"/><text x="6" y="19" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#16231d">J</text><use xlink:href="#sp" href="#sp" transform="translate(14 38) scale(.28)" fill="#16231d" xmlns:xlink="http://www.w3.org/1999/xlink"/></g>
+<g transform="translate(40 4) rotate(-7 28 78)"><rect width="56" height="78" rx="6" fill="url(#cf)" stroke="#b9ad88" stroke-width="1.2"/><text x="6" y="19" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#16231d">9</text><use href="#sp" transform="translate(14 38) scale(.28)" fill="#16231d"/></g>
+<g transform="translate(74 4) rotate(8 28 78)"><rect width="56" height="78" rx="6" fill="url(#cf)" stroke="#b9ad88" stroke-width="1.2"/><text x="6" y="19" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#d62839">A</text><use href="#ht" transform="translate(14 38) scale(.28)" fill="#d62839"/></g>
+<g transform="translate(106 10) rotate(23 28 78)"><rect width="56" height="78" rx="6" fill="url(#cf)" stroke="#b9ad88" stroke-width="1.2"/><text x="6" y="19" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#16231d">K</text><use href="#sp" transform="translate(14 38) scale(.28)" fill="#16231d"/></g>
+</svg>

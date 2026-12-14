@@ -1,0 +1,39 @@
+$bg: #07120e;
+$bg-2: #0d1f18;
+$panel: #12291f;
+$panel-2: #183629;
+$felt: #0b5a3a;
+$felt-dark: #063a26;
+$gold: #e5b94a;
+$gold-2: #f7d77a;
+$text: #eaf3ee;
+$muted: #8fa89b;
+$danger: #e5484d;
+$success: #3ec28f;
+$red-suit: #d62839;
+$radius: 14px;
+$shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+$card-w: 64px;
+$card-h: 92px;
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 24px;
+$fs-xs: 0.72rem;
+$fs-sm: 0.875rem;
+$fs-md: 1rem;
+$fs-lg: 1.25rem;
+$fs-xl: 1.6rem;
+$touch: 44px;
+
+@mixin landscape {
+  @media (orientation: landscape) and (max-height: 520px) {
+    @content;
+  }
+}
+@mixin tablet {
+  @media (min-width: 768px) {
+    @content;
+  }
+}

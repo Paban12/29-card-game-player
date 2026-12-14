@@ -1,0 +1,113 @@
+// Game chrome: header + score strip, turn countdown bar, premium toasts. Imported last.
+// (Seat name-plate turn state lives in table.scss "seat v2".)
+
+// ---------------------------------------------------------------- header
+.game__top {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; min-height: 50px;
+  padding: calc(4px + var(--safe-top, env(safe-area-inset-top, 0px))) calc(8px + var(--safe-right, 0px)) 4px calc(8px + var(--safe-left, 0px));
+  background: linear-gradient(180deg, rgba(18, 28, 52, 0.82), rgba(8, 14, 28, 0.72));
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(247, 215, 122, 0.28); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.game__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.gtop__round { display: flex; align-items: center; gap: 8px; min-width: 0;
+  b { color: #ffe9a3; font-size: 0.92rem; letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); } }
+.gtop__chips { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+.gtop__phase { flex: 0 1 auto; padding: 1px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; color: #dbe6ff;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); max-width: 60%; }
+.gtop__chips .variant-badge { flex: 0 0 auto; font-size: 0.6rem; }
+.round-dots { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  &__dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); transition: transform 0.25s, background 0.25s;
+    &--done { background: rgba(247, 215, 122, 0.75); }
+    &--current { width: 10px; height: 10px; background: #ffd96b; box-shadow: 0 0 0 2px rgba(255, 217, 107, 0.35), 0 0 10px rgba(255, 217, 107, 0.9); } } }
+.game__tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+// ---------------------------------------------------------------- score strip: Team A | contract | Team B | trump
+.game__scorebar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: stretch; gap: 5px; flex-wrap: nowrap;
+  padding: 5px calc(8px + var(--safe-right, 0px)) 5px calc(8px + var(--safe-left, 0px));
+  background: linear-gradient(180deg, rgba(8, 14, 28, 0.7), rgba(8, 14, 28, 0.4)); z-index: 4;
+  .scoreboard { display: contents; }
+  .scoreboard__team { min-width: 0; display: flex; align-items: center; padding: 3px 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .scoreboard__team--mine { background: rgba(247, 215, 122, 0.14); border-color: rgba(247, 215, 122, 0.6); box-shadow: 0 0 12px rgba(247, 215, 122, 0.25); }
+  .scoreboard__detail { display: none; }
+  .six { min-width: 0; gap: 5px; }
+  .six__card { width: 28px; height: 40px; }
+  .six__info { min-width: 0; }
+  .six__team { max-width: 100%; font-size: 0.55rem; }
+  .six__num { font-size: 1.05rem; }
+  .six__me { font-size: 0.5rem; background: linear-gradient(180deg, #ffd96b, #e5a92e); }
+  .trump-ind { padding: 2px 4px; align-self: center; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+}
+.vs-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 62px; padding: 2px 6px; border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.3)); border: 1px solid rgba(255, 255, 255, 0.18); text-align: center;
+  &__vs { font-size: 0.5rem; font-weight: 900; letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.55); }
+  &__none { font-size: 0.6rem; color: rgba(255, 255, 255, 0.6); }
+  &__contract { display: flex; flex-direction: column; align-items: center; line-height: 1.05; font-size: 0.6rem; b { color: #ffe9a3; font-size: 0.95rem; } span { font-size: 0.55rem; color: rgba(255, 255, 255, 0.7); } }
+  &__mult { margin: 0; font-size: 0.62rem; padding: 0 6px; }
+  &--x2 { border-color: rgba(255, 90, 90, 0.8); box-shadow: 0 0 14px rgba(255, 70, 70, 0.55); }
+  &--x2 &__mult { background: #e5484d; color: #fff; box-shadow: 0 0 10px rgba(255, 70, 70, 0.9); animation: multGlow 1.4s ease-in-out infinite alternate; }
+  &--x4 { border-color: rgba(176, 108, 255, 0.85); box-shadow: 0 0 16px rgba(160, 90, 255, 0.6); }
+  &--x4 &__mult { background: #8b5cf6; color: #fff; box-shadow: 0 0 12px rgba(160, 90, 255, 0.95); animation: multGlow 1.1s ease-in-out infinite alternate; }
+}
+@keyframes multGlow { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+@media (max-width: 380px) {
+  .game__scorebar { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .game__scorebar .six__team { display: none; }
+  .vs-box { min-width: 54px; }
+}
+
+// ---------------------------------------------------------------- my-turn status + countdown bar
+.game__status { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: nowrap; }
+.game__status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game__status--mine .game__status-text { color: #ffe9a3; text-shadow: 0 0 8px rgba(247, 215, 122, 0.6); }
+.turn-cd { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  &__secs { min-width: 30px; text-align: center; padding: 0 7px; border-radius: 10px; font-size: 0.78rem; font-weight: 900; line-height: 20px; font-variant-numeric: tabular-nums; background: #34d399; color: #04140d; }
+  &__bar { width: 64px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+  &__fill { display: block; height: 100%; background: #34d399; border-radius: 3px; transition: width 0.25s linear, background 0.3s; }
+  &--amber &__secs, &--amber &__fill { background: #fbbf24; }
+  &--red &__secs { background: #ef4444; color: #fff; }
+  &--red &__fill { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.9); }
+  &--urgent &__secs { animation: ringPulse 0.8s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .turn-cd--urgent .turn-cd__secs, .vs-box__mult { animation: none !important; } .turn-cd__fill { transition: none; } }
+
+// ---------------------------------------------------------------- toasts (config in utils/toastConfig.jsx)
+.Toastify__toast-container.game-toast-container {
+  top: calc(env(safe-area-inset-top, 0px) + 8px) !important; left: 50% !important; right: auto !important; transform: translateX(-50%);
+  width: min(92vw, 380px) !important; padding: 0; z-index: 9999;
+}
+.Toastify__toast.game-toast {
+  --accent: #7dd3fc; --accent2: #3b82f6;
+  position: relative; overflow: hidden; min-height: 56px; margin-bottom: 8px; padding: 10px 8px 12px 10px; cursor: pointer;
+  border-radius: 16px; border: 1.5px solid transparent;
+  background: linear-gradient(rgba(14, 20, 34, 0.9), rgba(10, 14, 26, 0.9)) padding-box, linear-gradient(135deg, var(--accent), var(--accent2)) border-box;
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  color: #f4f6fb; font-size: 14px; line-height: 1.3;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  // NOTE: no `animation` here. react-toastify closes a toast only when its own exit
+  // animation ends; an animation on this selector overrode the exit, so toasts never closed.
+  &.game-toast--success { --accent: #34d399; --accent2: #059669; }
+  &.game-toast--info { --accent: #7dd3fc; --accent2: #3b82f6; }
+  &.game-toast--warning { --accent: #fbbf24; --accent2: #f97316; }
+  &.game-toast--error { --accent: #f87171; --accent2: #dc2626; }
+  &.game-toast--k-coin { --accent: #fde047; --accent2: #f59e0b; }
+  &.game-toast--k-trophy { --accent: #fcd34d; --accent2: #d97706; }
+  &.game-toast--k-robot { --accent: #67e8f9; --accent2: #6366f1; }
+  &.game-toast--k-cards { --accent: #c4b5fd; --accent2: #7c3aed; }
+  &.game-toast--k-level { --accent: #f9a8d4; --accent2: #db2777; }
+  .Toastify__toast-body { padding: 0; margin: 0; align-items: center; gap: 10px; }
+  .Toastify__toast-icon { width: auto; margin: 0; }
+  .Toastify__close-button { align-self: center; opacity: 0.7; min-width: 36px; min-height: 36px; display: grid; place-items: center; color: #fff; > svg { width: 14px; height: 14px; } }
+  .Toastify__progress-bar, .game-toast__progress { height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 8px var(--accent); opacity: 1; }
+}
+.game-toast__text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.game-toast__title { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.game-toast__msg { font-size: 0.86rem; color: #f4f6fb; overflow-wrap: anywhere; }
+.game-toast__icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; font-weight: 800; color: #0b1020; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent, #7dd3fc), var(--accent2, #3b82f6)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #7dd3fc) 60%, transparent);
+  animation: toastIconPop 0.55s 0.15s cubic-bezier(0.22, 1.6, 0.36, 1) both; }
+@keyframes toastDrop { 0% { opacity: 0; transform: translateY(-34px) scale(0.96); } 60% { opacity: 1; transform: translateY(5px) scale(1.01); } 80% { transform: translateY(-2px); } 100% { opacity: 1; transform: none; } }
+@keyframes toastIconPop { 0% { transform: scale(0) rotate(-25deg); } 70% { transform: scale(1.22) rotate(6deg); } 100% { transform: none; } }
+html[data-anim='off'] .game-toast__icon { animation: none; }
+@media (prefers-reduced-motion: reduce) { .game-toast__icon { animation: none; } }

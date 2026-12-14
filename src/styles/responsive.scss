@@ -1,0 +1,135 @@
+﻿@use './vars' as *;
+
+// ---------------------------------------------------------------- tokens (spacing / type / touch)
+:root {
+  --space-1: #{$space-1};
+  --space-2: #{$space-2};
+  --space-3: #{$space-3};
+  --space-4: #{$space-4};
+  --space-5: #{$space-5};
+  --fs-xs: #{$fs-xs};
+  --fs-sm: #{$fs-sm};
+  --fs-md: #{$fs-md};
+  --fs-lg: #{$fs-lg};
+  --fs-xl: #{$fs-xl};
+  --touch: #{$touch};
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --card-w: 64px;
+  --card-h: 92px;
+  --card-overlap: -24px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; font-size: var(--fs-md); line-height: 1.4; }
+img, svg { max-width: 100%; }
+
+// ---------------------------------------------------------------- accessibility
+:focus-visible { outline: 3px solid $gold-2; outline-offset: 2px; border-radius: 6px; }
+.skip-link { position: absolute; left: -999px; top: 0; background: $gold; color: #2a1d00; padding: var(--space-2) var(--space-3); z-index: 100;
+  &:focus { left: var(--space-2); top: calc(var(--safe-top) + var(--space-2)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+// ---------------------------------------------------------------- layout / safe areas / touch targets
+.page { padding-left: calc(16px + var(--safe-left)); padding-right: calc(16px + var(--safe-right)); padding-top: calc(16px + var(--safe-top)); padding-bottom: calc(84px + var(--safe-bottom)); width: 100%; }
+.page--center { min-height: 100dvh; }
+.btn, .back-btn, .icon-btn, .tile, .bottom-nav a, .bid-grid button, .suit-picker button, .input-wrap__toggle, .game-menu button { min-height: var(--touch); min-width: var(--touch); }
+.btn--sm { min-height: var(--touch); }
+.back-btn { display: inline-flex; align-items: center; justify-content: center; position: relative; padding: 0 var(--space-2); }
+.field input, .field select { min-height: var(--touch); font-size: 16px; } // 16px stops iOS zoom on focus
+.field--error input { border-color: $danger; }
+.input-wrap { position: relative; display: flex;
+  input { flex: 1; padding-right: 68px; }
+  &__toggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: $gold; font-weight: 700; min-height: 40px; }
+}
+.otp { display: flex; gap: var(--space-2); justify-content: center;
+  &__box { width: 100%; max-width: 48px; min-height: 52px; text-align: center; font-size: 1.4rem; background: #0a1913; color: $text; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 0; }
+}
+.icon-btn { background: $panel-2; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 50%; color: $gold; display: inline-flex; align-items: center; justify-content: center;
+  &:disabled { opacity: 0.5; }
+  &--spin svg { animation: spin 0.8s linear infinite; }
+}
+.bottom-nav { padding-left: var(--safe-left); padding-right: var(--safe-right);
+  a { min-height: var(--touch); justify-content: center; }
+}
+@include tablet {
+  .bottom-nav { max-width: 720px; margin: 0 auto; border-radius: $radius $radius 0 0; }
+}
+
+// ---------------------------------------------------------------- skeletons, banners, toasts
+.skeleton-list { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 0; }
+.skeleton { background: linear-gradient(90deg, $panel 0%, $panel-2 50%, $panel 100%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; border-radius: $radius;
+  &--row { height: 64px; }
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+.offline-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 90; padding: calc(var(--space-2) + var(--safe-top)) var(--space-3) var(--space-2); background: $danger; color: #fff; text-align: center; font-size: var(--fs-sm); font-weight: 600;
+  &--ok { background: $success; color: #04140d; }
+}
+// keep toasts at the top, away from the hand and bidding sheet
+.Toastify__toast-container--top-center { top: calc(var(--safe-top) + 8px) !important; width: min(92vw, 360px) !important; }
+.Toastify__toast { min-height: 48px; }
+
+// ---------------------------------------------------------------- modal / menu
+.modal--confirm { text-align: left; max-height: 90dvh; overflow-y: auto; h3 { margin-bottom: var(--space-2); } p { margin: 0; color: $muted; } b { color: $gold-2; } }
+.game__top { position: relative; padding-top: calc(6px + var(--safe-top)); padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); flex-wrap: wrap; }
+.game-menu { position: absolute; right: calc(8px + var(--safe-right)); top: 100%; background: $panel; border: 1px solid rgba(229, 185, 74, 0.4); border-radius: 12px; box-shadow: $shadow; z-index: 30; display: flex; flex-direction: column; min-width: 180px; overflow: hidden;
+  button { background: none; border: 0; color: $text; text-align: left; padding: 0 var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
+  &__danger { color: #ff8a8e !important; }
+}
+
+// ---------------------------------------------------------------- scoreboard / timer / turn highlight
+.scoreboard { flex-wrap: wrap;
+  &__toggle { background: rgba(0, 0, 0, 0.4); color: $gold-2; border: 0; border-radius: 10px; font-weight: 800; }
+  &--collapsed .scoreboard__detail { display: none; }
+}
+.timer { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 2px;
+  &__ring { width: 30px; height: 30px; transform: rotate(-90deg); }
+  &__track { fill: none; stroke: rgba(255, 255, 255, 0.18); stroke-width: 4; }
+  &__arc { fill: none; stroke: $gold-2; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.5s linear; }
+  &--low &__arc { stroke: $danger; }
+}
+.hand--turn { box-shadow: inset 0 3px 0 $gold-2; background: linear-gradient(180deg, rgba(247, 215, 122, 0.14), transparent 60%); }
+
+// ---------------------------------------------------------------- game table scaling
+.pcard { width: var(--card-w); height: var(--card-h); }
+.pcard--small { width: 44px; height: 64px; }
+.hand { // "safe center" keeps the first card reachable when the fan overflows
+  justify-content: safe center; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding-left: var(--space-4); padding-right: var(--space-4); overscroll-behavior-x: contain;
+  .pcard { margin-left: var(--card-overlap); scroll-snap-align: center; &:first-child { margin-left: 0; } }
+  &::-webkit-scrollbar { height: 0; }
+}
+.panel-sheet { max-height: 62dvh; overscroll-behavior: contain; }
+
+@media (max-width: 480px) {
+  :root { --card-w: 52px; --card-h: 76px; --card-overlap: -26px; }
+  .table .seat--left { left: 0; }
+  .table .seat--right { right: 0; }
+  .table__felt { inset: 14% 2%; }
+  .seat__name { max-width: 64px; font-size: 0.68rem; }
+  .pcard__center { font-size: 1.6rem; }
+  .pcard__corner { font-size: 0.8rem; }
+  .trick { width: 170px; height: 160px; }
+  .bid-grid { grid-template-columns: repeat(5, 1fr); }
+  .game__top .scoreboard__detail { display: none; }
+  .game__top .scoreboard--collapsed + * { flex-shrink: 0; }
+  // bidding as a full-width bottom sheet
+  .panel-sheet { left: 0; right: 0; bottom: 0; transform: none; width: 100%; border-radius: 18px 18px 0 0; padding-bottom: calc(var(--space-3) + var(--safe-bottom)); }
+}
+@media (max-width: 360px) {
+  :root { --card-w: 46px; --card-h: 68px; --card-overlap: -24px; }
+  .grid-4, .stat-grid { gap: var(--space-1); }
+  .seats { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --card-w: 46px; --card-h: 66px; --card-overlap: -18px; }
+  .game__top { padding-top: calc(2px + var(--safe-top)); }
+  .game__bottom { padding-bottom: calc(2px + var(--safe-bottom)); padding-left: var(--safe-left); padding-right: var(--safe-right); }
+  .table__felt { inset: 6% 12%; }
+  .panel-sheet { max-height: 80dvh; width: min(70%, 520px); left: 50%; right: auto; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+  .page { padding-bottom: calc(64px + var(--safe-bottom)); }
+}

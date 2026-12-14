@@ -1,0 +1,237 @@
+﻿// Premium gameplay table. Loaded after main.scss + responsive.scss (see main.jsx) so it refines both.
+@use './vars' as *;
+
+$tone-green: #3ec28f;
+$tone-amber: #f5a524;
+$tone-red: #e5484d;
+$team-a: #4aa3ff;
+$team-b: #ff9f43;
+
+.game { background: radial-gradient(ellipse at 50% 35%, #0e6b46 0%, #063a26 62%, #021a11 100%); }
+
+// ---------------------------------------------------------------- header bar + score bar
+.game__top { min-height: 52px; align-items: center; flex-wrap: nowrap; background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3)); border-bottom: 1px solid rgba(229, 185, 74, 0.25); }
+.game__title { display: flex; flex-direction: column; min-width: 0; line-height: 1.15;
+  b { color: $gold-2; font-size: 0.95rem; white-space: nowrap; }
+}
+.game__phase { font-size: 0.74rem; color: $muted; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game__tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.game__scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px calc(8px + var(--safe-left, 0px)) 4px calc(8px + var(--safe-right, 0px)); background: rgba(0, 0, 0, 0.28); z-index: 4; }
+.game__scorebar .scoreboard { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 6px; }
+.game__scorebar .scoreboard__team { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 3px 6px; text-align: left; }
+.scoreboard__toggle { min-width: 44px; min-height: 44px; }
+.scoreboard__detail { font-size: 0.62rem; color: $muted; b { display: inline; font-size: 0.7rem; color: $gold-2; } }
+
+// ---------------------------------------------------------------- SIX score card (red >= 0, black < 0)
+.six { display: flex; align-items: center; gap: 6px; min-width: 0;
+  &__card { position: relative; flex-shrink: 0; width: 34px; height: 48px; border-radius: 5px; background: #fafafa; border: 1px solid #c9c9c9; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); }
+  &--red &__card { color: $red-suit; }
+  &--black &__card { color: #151515; }
+  &__corner { position: absolute; top: 1px; left: 3px; font-size: 0.55rem; font-weight: 900; line-height: 1; span { display: block; font-size: 0.5rem; } }
+  &__pips { position: absolute; inset: 10px 4px 3px 4px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); place-items: center; font-size: 0.62rem; line-height: 1; }
+  &__pip--flip { transform: rotate(180deg); }
+  // Covered pip: a slice of card back.
+  &__pip--hidden { width: 100%; height: 100%; border-radius: 2px;
+    background: repeating-linear-gradient(45deg, #1d3f8a 0 3px, #2a56b8 3px 6px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+  &__pips { gap: 1px; }
+  &__info { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+  &__num { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  &--red &__num { color: #ff8a8e; }
+  &--black &__num { color: #e3e8ea; }
+  &__team { font-size: 0.6rem; color: $muted; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &__me { align-self: flex-start; margin-top: 1px; font-size: 0.55rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; background: $gold; color: #2a1d00; border-radius: 8px; padding: 0 5px; }
+  &--mine &__card { box-shadow: 0 0 0 2px $gold-2, 0 0 12px rgba(247, 215, 122, 0.7); }
+}
+.scoreboard__team--mine { background: rgba(229, 185, 74, 0.14); }
+
+// ---------------------------------------------------------------- trump TWO card
+.trump-ind { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 3px 8px;
+  &__meta { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 0.68rem; line-height: 1.1; .badge--mult { margin-left: 0; font-size: 0.72rem; } }
+  &__contract { display: flex; flex-direction: column; color: $text; b { color: $gold-2; font-size: 0.85rem; } span { color: $muted; font-size: 0.6rem; } }
+}
+.two { display: flex; flex-direction: column; align-items: center; gap: 1px;
+  &__card, &__back { position: relative; display: block; width: 30px; height: 42px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); }
+  &__card { background: #fafafa; border: 1px solid #c9c9c9; }
+  &--red &__card { color: $red-suit; }
+  &--black &__card { color: #151515; }
+  &__corner { position: absolute; top: 1px; left: 3px; font-size: 0.6rem; font-weight: 900; line-height: 1; span { display: block; font-size: 0.55rem; } &--br { top: auto; left: auto; bottom: 1px; right: 3px; transform: rotate(180deg); } }
+  &__center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  &__back { display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #1c3f8f 0 5px, #234ba8 5px 10px); border: 2px solid #fafafa; }
+  &__lock { color: $gold-2; font-size: 0.8rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+  &__caption { font-size: 0.58rem; color: $muted; white-space: nowrap; }
+  &--face &__caption { color: $gold-2; }
+}
+
+// ---------------------------------------------------------------- turn timer ring around the avatar
+.avatar-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.avatar-timer {
+  &__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
+  &__track { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 3.5; }
+  &__arc { fill: none; stroke: $tone-green; stroke-width: 3.5; stroke-linecap: round; transition: stroke-dashoffset 0.25s linear, stroke 0.3s; }
+  &__ring--amber &__arc { stroke: $tone-amber; }
+  &__ring--red &__arc { stroke: $tone-red; }
+  &__ring--pulse { animation: ringPulse 0.8s ease-in-out infinite; }
+  &__secs { position: absolute; right: -6px; bottom: -5px; min-width: 24px; padding: 0 5px; border-radius: 12px; text-align: center; font-weight: 900; line-height: 18px; font-variant-numeric: tabular-nums; background: $tone-green; color: #04140d; border: 1px solid rgba(0, 0, 0, 0.5); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); z-index: 2; }
+  &__secs--amber { background: $tone-amber; }
+  &__secs--red { background: $tone-red; color: #fff; }
+}
+@keyframes ringPulse { 50% { opacity: 0.45; filter: drop-shadow(0 0 5px $tone-red); } }
+.seat--turn .avatar { animation: none; box-shadow: 0 0 10px rgba(247, 215, 122, 0.55); }
+
+// ---------------------------------------------------------------- table, rim and seats
+.table { --felt-x: 6%; --felt-y: 10%; }
+.table .table__rim { position: absolute; inset: var(--felt-y) var(--felt-x); border-radius: 50% / 40%; background: linear-gradient(145deg, #8a5a2b 0%, #4a2d13 45%, #7a4d22 100%); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.22); }
+.table .table__felt { inset: calc(var(--felt-y) + 9px) calc(var(--felt-x) + 9px); border: 0; border-radius: 50% / 40%; background: radial-gradient(ellipse at 50% 42%, #1ba06a 0%, #0f7a4d 38%, #0a5a3a 72%, #063a26 100%); box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(0, 0, 0, 0.35); }
+.table .seat { max-width: 33%; }
+.seat__avatar { position: relative; display: inline-flex; }
+.seat__chip { position: absolute; top: -2px; left: -4px; width: 20px; height: 20px; border-radius: 50%; background: $gold; color: #2a1d00; font-size: 0.66rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 1px solid #2a1d00; z-index: 3; }
+.seat__robot { position: absolute; left: -5px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: $panel-2; color: $gold-2; font-size: 0.6rem; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.35); z-index: 3; }
+.seat__dot { position: absolute; top: 0; right: -2px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #0b1f17; z-index: 3;
+  &--on { background: $tone-green; }
+  &--off { background: $tone-red; }
+}
+.seat__tags { gap: 4px; flex-wrap: wrap; justify-content: center; }
+.seat--team-a .seat__name { border-bottom: 2px solid $team-a; }
+.seat--team-b .seat__name { border-bottom: 2px solid $team-b; }
+.seat--team-a .seat__tag--team { background: $team-a; color: #04101c; }
+.seat--team-b .seat__tag--team { background: $team-b; color: #241200; }
+
+// Opponent card backs: a fanned arc. Each back rotates around a pivot below the cards; the whole arc is turned to face the table centre.
+.back-fan { position: relative; flex: none; margin: 2px auto 0; overflow: visible; }
+.back-fan__arc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(var(--face, 0deg)); }
+.back-fan__slot { position: absolute; top: 0; left: calc(50% - 12px); display: block; transform: rotate(var(--rot, 0deg)); transition: transform 0.35s var(--ease-out, ease-out);
+  .pcard { width: 24px; height: 34px; margin: 0 !important; border-radius: 4px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+}
+html[data-anim='off'] .back-fan__slot, .back-fan--static .back-fan__slot { transition: none; }
+@media (prefers-reduced-motion: reduce) { .back-fan__slot { transition: none; animation: none !important; } }
+// ---------------------------------------------------------------- trick area + last-trick peek
+.trick__slot--win .pcard { animation: winGlow 0.9s ease-in-out infinite alternate; }
+@keyframes winGlow { from { box-shadow: 0 0 0 3px $gold-2, 0 0 14px $gold; } to { box-shadow: 0 0 0 3px $gold-2, 0 0 30px 6px $gold; } }
+.last-trick { position: absolute; left: calc(8px + var(--safe-left, 0px)); top: 6px; z-index: 6;
+  &__btn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 22px; border: 1px solid rgba(229, 185, 74, 0.5); background: rgba(0, 0, 0, 0.55); color: $gold-2; font-size: 0.75rem; font-weight: 700; }
+  &__pop { position: absolute; top: 100%; left: 0; margin-top: 4px; background: rgba(7, 18, 14, 0.96); border: 1px solid rgba(229, 185, 74, 0.5); border-radius: 12px; padding: 8px; box-shadow: $shadow; width: max-content; max-width: 88vw; }
+  &__cards { display: flex; gap: 6px; }
+  &__play { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.6rem; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__play--win .pcard { box-shadow: 0 0 0 3px $gold-2, 0 0 14px $gold; }
+}
+
+// ---------------------------------------------------------------- my hand as a fanned arc
+.hand { padding-top: 28px; align-items: flex-end; }
+.hand .hand__slot { position: relative; flex-shrink: 0; margin-left: var(--card-overlap, -24px); transform: translateY(var(--dy, 0)) rotate(var(--rot, 0deg)); transform-origin: 50% 170%; transition: transform 0.2s;
+  &:first-child { margin-left: 0; }
+  &:hover { z-index: 3; }
+  &--sel { z-index: 5; }
+  .pcard { margin-left: 0; }
+  .pcard:not(.pcard--disabled):not(.pcard--selected):hover { transform: translateY(-14px); }
+}
+.hand .hand__slot--legal .pcard { transform: translateY(-6px); }
+.hand .hand__slot--legal .pcard--selected, .hand .hand__slot .pcard--selected { transform: translateY(-22px) scale(1.06); }
+.hand .hand__slot .pcard--disabled { opacity: 0.75; }
+
+// ---------------------------------------------------------------- bottom sheets, small phones, landscape
+.panel-sheet { padding-bottom: calc(12px + var(--safe-bottom, 0px)); }
+@media (max-width: 600px) {
+  .panel-sheet { left: 0; right: 0; bottom: 0; transform: none; width: 100%; border-radius: 18px 18px 0 0; border-bottom: 0;
+    &::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.3); margin: 0 auto 8px; }
+  }
+}
+@media (max-width: 480px) {
+  .table { --felt-x: 2%; --felt-y: 12%; }
+  .game__top .scoreboard__detail, .game__scorebar .scoreboard__detail { display: none; }
+  .six__card { width: 30px; height: 43px; }
+  .six__num { font-size: 1.1rem; }
+  .game__scorebar .scoreboard__team { padding: 2px 4px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .table { --felt-x: 14%; --felt-y: 4%; }
+  .game__scorebar { padding-top: 2px; padding-bottom: 2px; }
+  .game__scorebar .scoreboard__detail { display: none; }
+  .last-trick { top: 2px; }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .table { --felt-x: 14%; --felt-y: 8%; }
+  .hand .hand__slot { --card-overlap: -22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-timer__arc, .hand .hand__slot { transition: none; }
+  .avatar-timer__ring--pulse, .trick__slot--win .pcard { animation: none; }
+}
+
+// ---------------------------------------------------------------- player avatar picker
+.avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; justify-items: center;
+  &__item { min-width: 64px; min-height: 64px; padding: 4px; border-radius: 50%; border: 2px solid transparent; background: transparent; cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    &:hover { transform: scale(1.06); }
+    &:focus-visible { outline: 2px solid $gold-2; outline-offset: 2px; }
+    &.is-selected { border-color: $gold-2; box-shadow: 0 0 10px rgba(247, 215, 122, 0.7); }
+  }
+}
+.avatar-edit { position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 50%; min-width: 44px; min-height: 44px;
+  &:focus-visible { outline: 2px solid $gold-2; outline-offset: 2px; }
+  &__badge { position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    background: $gold; color: #2a1d00; font-size: 0.75rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+}
+.avatar--art { background: transparent; overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .avatar-picker__item { transition: none; &:hover { transform: none; } } }
+
+// ---------------------------------------------------------------- seat v2: held cards in front of the avatar
+// The fan is placed inside .seat__avatar and overlaps the avatar edge that faces the table centre.
+.table .seat .seat__avatar { position: relative; display: inline-flex; isolation: isolate; }
+.table .seat .back-fan { position: absolute; margin: 0; z-index: 4; pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); }
+.table .seat .back-fan--top { left: 50%; top: 62%; transform: translateX(-50%); }
+.table .seat .back-fan--left { left: 64%; top: 50%; transform: translateY(-50%); }
+.table .seat .back-fan--right { right: 64%; top: 50%; transform: translateY(-50%); }
+
+// Name plate: one glass pill holding name, team tag, bid tag and card count.
+.table .seat .seat__plate { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px;
+  padding: 3px 8px 4px; border-radius: 12px; min-width: 64px;
+  background: linear-gradient(180deg, rgba(14, 26, 48, 0.82), rgba(6, 12, 26, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px); }
+.table .seat .seat__name { background: transparent; padding: 0 2px; border-radius: 0; font-weight: 700; letter-spacing: 0.01em; }
+.table .seat--team-a .seat__plate { border-color: rgba(76, 154, 255, 0.55); }
+.table .seat--team-b .seat__plate { border-color: rgba(255, 160, 64, 0.55); }
+.table .seat .seat__tags { gap: 3px; }
+.table .seat .seat__tag { font-size: 0.58rem; line-height: 1.5; padding: 0 5px; border-radius: 6px; }
+.table .seat .seat__tag--bid { background: linear-gradient(180deg, #ffd96b, #e5a92e); color: #2a1d00; }
+.table .seat .seat__count { font-size: 0.58rem; line-height: 1.5; padding: 0 5px; border-radius: 6px; color: #dbe6ff;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14); }
+
+// Turn: gold plate glow instead of a gold name pill.
+.table .seat--turn .seat__plate { border-color: var(--theme-accent, #{$gold});
+  box-shadow: 0 0 0 1px var(--theme-accent, #{$gold}), 0 0 16px rgba(247, 215, 122, 0.55); }
+.table .seat--turn .seat__name { background: transparent; color: #fff4c2; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(247, 215, 122, 0.75); }
+.table .seat:not(.seat--turn) .seat__name { color: #f4f6fb; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); }
+.table .seat--turn .seat__plate { background: linear-gradient(180deg, rgba(40, 32, 8, 0.78), rgba(12, 10, 4, 0.9)); }
+.table .seat--offline .seat__plate { filter: grayscale(0.7); }
+
+// Avatar ring frame per team.
+.table .seat--team-a .avatar { box-shadow: 0 0 0 2px rgba(76, 154, 255, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5); }
+.table .seat--team-b .avatar { box-shadow: 0 0 0 2px rgba(255, 160, 64, 0.8), 0 4px 10px rgba(0, 0, 0, 0.5); }
+
+@media (max-width: 420px) {
+  .table .seat .back-fan--top { top: 58%; }
+  .table .seat .back-fan--left { left: 58%; }
+  .table .seat .back-fan--right { right: 58%; }
+  .table .seat .seat__plate { min-width: 54px; padding: 2px 6px 3px; }
+}
+
+
+
+// ---------------------------------------------------------------- swipe up to play
+.hand { position: relative; }
+.hand .hand__slot { touch-action: pan-x; transform: translateY(calc(var(--dy, 0px) + var(--drag, 0px))) rotate(var(--rot, 0deg)); }
+.hand .hand__slot--drag { z-index: 6; transition: none; cursor: grabbing;
+  .pcard { box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55); } }
+.hand .hand__slot--ready .pcard { box-shadow: 0 0 0 3px #3ddc97, 0 0 22px rgba(61, 220, 151, 0.8), 0 12px 24px rgba(0, 0, 0, 0.55); }
+.hand__hint { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); z-index: 1; pointer-events: none; white-space: nowrap;
+  font-size: 0.68rem; font-weight: 700; color: rgba(255, 255, 255, 0.75); padding: 1px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); }
+html[data-anim='on'] .hand__hint { animation: hintNudge 1.6s ease-in-out infinite; }
+@keyframes hintNudge { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -3px); } }
+@media (prefers-reduced-motion: reduce) { .hand__hint { animation: none !important; } }
+
+// Spin modal header: keep the countdown clear of the close button.
+.nx-modal .nx-panel__head { padding-right: 46px; flex-wrap: wrap; row-gap: 2px; small { white-space: nowrap; } }
