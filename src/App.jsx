@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -8,7 +8,8 @@ import { fetchNotifications } from './features/notification/notificationSlice';
 import { startSocket, stopSocket } from './socket/socketEvents';
 import { AppShell, OfflineBanner, ProtectedRoute, PublicOnlyRoute, Spinner } from './components/common/Common';
 import Splash from './pages/Splash';
-import { Onboarding, Login, Register, MobileLogin, ForgotPassword } from './pages/Auth';
+import Onboarding from './pages/Onboarding';
+import { Login, Register, MobileLogin, ForgotPassword } from './pages/Auth';
 import Home from './pages/Home';
 import Rooms from './pages/Rooms';
 import RoomLobby from './pages/RoomLobby';

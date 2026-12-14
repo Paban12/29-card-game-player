@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
@@ -18,6 +18,7 @@ import './styles/gamechrome.scss';
 import './styles/home.scss';
 import './styles/neon.scss';
 import './styles/auth.scss';
+import './styles/onboarding.scss';
 
 installToastEnhancer(toast);
 

@@ -19,7 +19,6 @@ import { updateSettings, selectSettings } from '../features/settings/settingsSli
 import { selectIsAuthenticated } from '../features/auth/authSlice';
 import { AnimatedBackground } from '../components/fx/Fx';
 import PlayingCard from '../components/game/PlayingCard';
-import { BidArt, RobotArt, TeamArt } from '../components/art/OnboardArt';
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -46,41 +45,6 @@ export function Splash() {
       <div className="logo">29</div>
       <div className="logo-sub">The classic card game, online</div>
       <div className="spinner" />
-    </div>
-  );
-}
-
-const SLIDES = [
-  { t: 'Play with a partner', d: 'Four players, two teams. Your partner sits opposite you.', Art: TeamArt },
-  { t: 'Bid and pick a hidden trump', d: 'Win the bid, secretly choose trump, then lead your team to victory.', Art: BidArt },
-  { t: 'Never wait for a table', d: 'Robots fill empty seats so a game always starts.', Art: RobotArt },
-];
-
-export function Onboarding() {
-  const [i, setI] = useState(0);
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const last = i === SLIDES.length - 1;
-  const finish = () => {
-    dispatch(updateSettings({ onboarded: true }));
-    navigate('/login', { replace: true });
-  };
-  return (
-    <div className="page page--center"><AnimatedBackground variant="auth" />
-      <div className="onboard">
-        <div className="onboard__slide" key={i}>
-          <div className="onboard__art">{(() => { const Art = SLIDES[i].Art; return <Art />; })()}</div>
-          <h2>{SLIDES[i].t}</h2>
-          <p className="muted">{SLIDES[i].d}</p>
-        </div>
-        <div className="onboard__dots" aria-label={`Slide ${i + 1} of ${SLIDES.length}`}>{SLIDES.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
-        <div className="row" style={{ justifyContent: 'center' }}>
-          <button type="button" className="btn btn--ghost" onClick={finish}>Skip</button>
-          <button type="button" className="btn btn--primary" onClick={() => (last ? finish() : setI(i + 1))}>
-            {last ? 'Get started' : 'Next'}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
