@@ -1,5 +1,7 @@
 import { toast } from 'react-toastify';
-import { createSocket, disconnectSocket, emitAction, startHeartbeat } from './socketClient';
+import { createSocket, disconnectSocket, emitAction, getSocket, startHeartbeat } from './socketClient';
+import { expireSession, isSessionGone, refreshTokens } from '../api/axiosInstance';
+import { getTokens } from '../utils/storage';
 import {
   socketAuthenticated,
   socketConnected,
@@ -53,6 +55,8 @@ export const VARIANT_EVENTS = [
   'trick:winner',
   'round:completed',
 ];
+/** Trump King & Queen pair declared (sent to all 4 players). */
+export const PAIR_EVENTS = ['pair:declared'];
 const ROOM_EVENTS = ['roomCreated', 'playerJoined', 'playerLeft', 'roomUpdated', 'roomFull'];
 
 /** Every server->client event name this app handles. */
@@ -67,6 +71,7 @@ export const SERVER_EVENTS = [
   'cardsDistributed',
   ...GAME_EVENTS,
   ...VARIANT_EVENTS,
+  ...PAIR_EVENTS,
   'gameCompleted',
   'gameCancelled',
   'playerDisconnected',
@@ -85,13 +90,46 @@ export const SERVER_EVENTS = [
 
 const seatOf = (p) => p?.seat ?? p?.seatIndex;
 
+let authRetried = false;
+let authRecovering = false;
+/**
+ * The server rejected the socket token (usually expired after the app was closed). Never toast the raw server text:
+ * refresh once (shared with the REST single-flight), reconnect with the new token, and expire the session quietly if that fails.
+ * The server can send the failure twice (handshake + explicit authenticate), so concurrent calls are collapsed.
+ */
+export function recoverSocketAuth() {
+  if (authRecovering) return Promise.resolve();
+  authRecovering = true;
+  const done = () => { authRecovering = false; };
+  if (authRetried) {
+    expireSession();
+    done();
+    return Promise.resolve();
+  }
+  authRetried = true;
+  return refreshTokens()
+    .then(() => {
+      const s = getSocket();
+      if (s) {
+        s.auth = { token: getTokens().accessToken };
+        s.disconnect();
+        s.connect();
+      }
+    })
+    .catch((e) => { if (isSessionGone(e)) expireSession(); })
+    .finally(done);
+}
+
 /** Builds the handler table; exported separately so tests can invoke handlers directly. */
 export function buildHandlers(dispatch, getState) {
   const h = {};
-  h.authenticated = () => dispatch(socketAuthenticated());
+  h.authenticated = () => {
+    authRetried = false;
+    dispatch(socketAuthenticated());
+  };
   h.authenticationFailed = (p) => {
     dispatch(socketError(p?.message || 'Authentication failed'));
-    toast.error(p?.message || 'Socket authentication failed');
+    recoverSocketAuth();
   };
   h.reconnectState = (p) => {
     dispatch(gameStateReceived(p?.state || p?.game || p));
@@ -139,6 +177,12 @@ export function buildHandlers(dispatch, getState) {
   VARIANT_EVENTS.forEach((ev) => {
     h[ev] = (p) => dispatch(variantEventReceived({ type: ev, data: p || {} }));
   });
+  h['pair:declared'] = (p) => {
+    dispatch(gameEventReceived({ type: 'pairDeclared', data: p || {} }));
+    const me = getState().game?.data?.myTeam;
+    const who = p?.pairOwnerTeam ? (p.pairOwnerTeam === me ? 'Your team' : 'The other team') : 'A team';
+    toast.info(`${who} declared the Trump Pair: bid ${p?.originalBid} -> ${p?.adjustedBid}`, { toastId: `pair-declared-${p?.originalBid ?? ''}-${p?.declaredBySeat ?? ''}` });
+  };
   h.gameState = (p) => dispatch(gameStateReceived(p?.state || p));
   h.gameCompleted = (p) => {
     dispatch(gameCompleted(p));
@@ -198,7 +242,12 @@ export function attachSocket(socket, dispatch, getState) {
   socket.on('disconnect', () => dispatch(socketDisconnected()));
   socket.on('connect_error', (e) => dispatch(socketError(e?.message)));
   if (socket.io && socket.io.on) {
-    socket.io.on('reconnect_attempt', (n) => dispatch(socketReconnecting(n)));
+    socket.io.on('reconnect_attempt', (n) => {
+      // reconnect with the latest (possibly refreshed) token, never the one captured at startup
+      const fresh = getTokens().accessToken;
+      if (fresh) socket.auth = { token: fresh };
+      dispatch(socketReconnecting(n));
+    });
   }
   SERVER_EVENTS.forEach((ev) => {
     if (handlers[ev]) socket.on(ev, handlers[ev]);

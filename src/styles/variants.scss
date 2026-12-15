@@ -89,3 +89,7 @@
   .popup-backdrop, .popup-backdrop .popup.panel-sheet, .seventh__card, .joker-slot__inner, .seventh-slot .joker-slot__inner { animation: none; transition: none; }
 }
 .game__scorebar { flex-wrap: wrap; row-gap: 4px; }
+
+/* Trump pick: no blur, light dim, popup sits at the top so my hand below stays visible. */
+.popup-backdrop--trump { backdrop-filter: none; background: rgba(2, 8, 6, 0.28); align-items: flex-start; bottom: 190px; }
+.popup-backdrop--trump .popup--trump { max-height: calc(100dvh - 210px); overflow-y: auto; background: rgba(8, 24, 18, 0.94); }

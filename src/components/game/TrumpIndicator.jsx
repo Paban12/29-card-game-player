@@ -11,6 +11,7 @@ export function ContractCenter({ contract = null, multiplier = 1 }) {
       {contract ? (
         <span className="trump-ind__contract vs-box__contract" data-testid="trump-contract">
           Bid <b>{contract.amount}</b>
+          {contract.adjustedBid !== undefined && contract.adjustedBid !== contract.amount && <b data-testid="contract-adjusted"> {'->'} {contract.adjustedBid}</b>}
           <span>Team {contract.teamId}</span>
         </span>
       ) : (

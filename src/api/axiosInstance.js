@@ -7,10 +7,32 @@ const axiosInstance = axios.create({ baseURL: API_URL, timeout: 15000 });
 
 let errorHandler = null;
 let logoutHandler = null;
-/** Allows the app to register central error + forced-logout callbacks without import cycles. */
-export function configureApi({ onError, onLogout } = {}) {
+let tokensHandler = null;
+/** Allows the app to register central error, forced-logout and token-refreshed callbacks without import cycles. */
+export function configureApi({ onError, onLogout, onTokens } = {}) {
   errorHandler = onError || null;
   logoutHandler = onLogout || null;
+  tokensHandler = onTokens || null;
+}
+
+export const SESSION_EXPIRED_MESSAGE = 'Your session expired. Please log in again.';
+
+let sessionExpired = false;
+/** Call after a successful login so a later expiry can be announced again. */
+export function markSessionActive() {
+  sessionExpired = false;
+}
+/** Ends the session once: clears tokens and runs the logout handler a single time, however many requests failed. */
+export function expireSession() {
+  if (sessionExpired) return;
+  sessionExpired = true;
+  clearTokens();
+  if (logoutHandler) logoutHandler();
+}
+/** True when a refresh failure means the refresh token itself is no longer valid (not a network blip). */
+export function isSessionGone(e) {
+  const s = e?.response?.status;
+  return !e?.response ? e?.message === 'No refresh token' : s === 400 || s === 401 || s === 403;
 }
 
 axiosInstance.interceptors.request.use((config) => {
@@ -34,6 +56,7 @@ export function refreshTokens() {
       .then((res) => {
         const data = res.data?.data || res.data;
         setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+        if (tokensHandler) tokensHandler({ accessToken: data.accessToken, refreshToken: data.refreshToken });
         return data.accessToken;
       })
       .finally(() => {
@@ -45,9 +68,10 @@ export function refreshTokens() {
 
 export function normalizeError(error) {
   const data = error?.response?.data;
+  const tokenCode = /^(INVALID_TOKEN|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED)$/.test(data?.code || '');
   return {
     status: error?.response?.status || 0,
-    message: data?.message || (error?.request ? 'Network error. Check your connection.' : error?.message) || 'Something went wrong',
+    message: tokenCode ? SESSION_EXPIRED_MESSAGE : data?.message || (error?.request ? 'Network error. Check your connection.' : error?.message) || 'Something went wrong',
     code: data?.code || (error?.request && !error?.response ? 'NETWORK_ERROR' : 'UNKNOWN'),
     errors: data?.errors || [],
   };
@@ -67,8 +91,12 @@ axiosInstance.interceptors.response.use(
         original.headers.Authorization = `Bearer ${token}`;
         return axiosInstance(original);
       } catch (e) {
-        clearTokens();
-        if (logoutHandler) logoutHandler();
+        if (isSessionGone(e)) {
+          expireSession();
+          error.normalized = { status: 401, message: SESSION_EXPIRED_MESSAGE, code: 'SESSION_EXPIRED', errors: [] };
+          error.sessionExpired = true;
+          return Promise.reject(error);
+        }
       }
     }
     const normalized = normalizeError(error);

@@ -7,7 +7,7 @@ import LastTrickPeek from './LastTrickPeek';
 import { POSITIONS, relativeSeat } from '../../utils/cards';
 
 /** Felt table with the 4 seats positioned relative to me (anticlockwise), the live trick and a deck stack. */
-export default function GameTable({ game, presence = {}, trickResult, onTrickDone, deadline = null }) {
+export default function GameTable({ game, presence = {}, trickResult, onTrickDone, deadline = null, score = null }) {
   const [trickPhase, setTrickPhase] = useState(null);
   useEffect(() => { if (!trickResult) setTrickPhase(null); }, [trickResult]);
   if (!game) return null;
@@ -40,7 +40,7 @@ export default function GameTable({ game, presence = {}, trickResult, onTrickDon
       )}
       <TrickArea plays={currentTrick?.plays?.length ? currentTrick.plays : (trickResult?.plays || [])} mySeat={mySeat} winnerSeat={trickResult?.winnerSeat ?? null} sweep={!!trickResult && trickPhase !== null && trickPhase !== 'hold'} />
       <LastTrickPeek lastTrick={lastTrick} players={players} />
-      <TrickResult result={trickResult} players={players} mySeat={mySeat} onDone={onTrickDone} onPhase={setTrickPhase} />
+      <TrickResult result={trickResult} players={players} mySeat={mySeat} onDone={onTrickDone} onPhase={setTrickPhase} scores={score?.scores} contract={score?.contract ?? game.contract} />
     </div>
   );
 }

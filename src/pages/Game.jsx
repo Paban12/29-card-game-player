@@ -18,7 +18,8 @@ import {
 import { clearSelection, playCard, selectCard } from '../features/cards/cardSlice';
 import { passBid, placeBid } from '../features/bidding/biddingSlice';
 import { declineDouble, doubleGame, redoubleGame } from '../features/doubling/doublingSlice';
-import { revealTrump, selectTrump } from '../features/trump/trumpSlice';
+import { declarePair, revealTrump, selectTrump } from '../features/trump/trumpSlice';
+import PairBadge from '../components/game/PairBadge';
 import { selectConnectionStatus, selectSocket } from '../features/socket/socketSlice';
 import { setChatOpen } from '../features/chat/chatSlice';
 import { ConfirmModal, Spinner, StateBox } from '../components/common/Common';
@@ -183,12 +184,13 @@ export default function Game() {
         <SeventhCardIndicator seventh={game.seventhCard} flipping={rules.seventhCardSelection.flipping} onFlipEnd={() => dispatch(endFlip())} />
         <JokerStatusChip jokerStatus={rules.jokerStatus} rules={rules.gameRules} />
       </div>
+      <PairBadge pair={game.pair} myTeam={game.myTeam} />
       {['GAME_PLAYING', 'DOUBLING', 'ROUND_COMPLETED'].includes(phase) && (
         <RoundPoints scores={score.scores} contract={score.contract ?? game.contract} myTeam={game.myTeam} round={round} />
       )}
 
       <div className="game__body">
-        <GameTable game={game} deadline={game.turnDeadline || doubling.deadline || null} presence={presence} trickResult={trickResult} onTrickDone={() => dispatch(clearTrickResult())} />
+        <GameTable game={game} deadline={game.turnDeadline || doubling.deadline || null} presence={presence} trickResult={trickResult} onTrickDone={() => dispatch(clearTrickResult())} score={score} />
 
         {phase === 'BIDDING' && (
           <BiddingPanel
@@ -249,6 +251,16 @@ export default function Game() {
           <GameStatus phase={phase} turnPlayer={turnPlayer} isMyTurn={isMyTurn} trickNumber={game.trickNumber} deadline={game.turnDeadline || doubling.deadline || null} />
         </div>
         <div className="game__actions">
+          {phase === 'GAME_PLAYING' && game.canDeclarePair && (
+            <button
+              type="button"
+              className="btn btn--sm pair-btn"
+              data-testid="declare-pair"
+              onClick={() => dispatch(declarePair({ gameId })).unwrap().catch((e) => toast.error(e || 'Could not declare the pair'))}
+            >
+              Declare Pair
+            </button>
+          )}
           {canReveal && (
             <button type="button" className="btn btn--sm" onClick={() => dispatch(revealTrump({ gameId }))}>
               <FontAwesomeIcon icon={faEye} /> Reveal trump

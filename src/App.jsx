@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { toast } from 'react-toastify';
-import { configureApi } from './api/axiosInstance';
-import { bootstrapAuth, forceLogout, selectAuth } from './features/auth/authSlice';
+import { configureApi, SESSION_EXPIRED_MESSAGE } from './api/axiosInstance';
+import { bootstrapAuth, forceLogout, selectAuth, tokensRefreshed } from './features/auth/authSlice';
 import { fetchNotifications } from './features/notification/notificationSlice';
 import { startSocket, stopSocket } from './socket/socketEvents';
 import { AppShell, OfflineBanner, ProtectedRoute, PublicOnlyRoute, Spinner } from './components/common/Common';
@@ -79,7 +79,11 @@ export default function App() {
       onError: (e) => {
         if (e.status !== 401) toast.error(e.message, { toastId: `${e.code}-${e.message}` });
       },
-      onLogout: () => dispatch(forceLogout()),
+      onLogout: () => {
+        dispatch(forceLogout());
+        toast.info(SESSION_EXPIRED_MESSAGE, { toastId: 'session-expired' });
+      },
+      onTokens: (t) => dispatch(tokensRefreshed(t)),
     });
     if (accessToken) dispatch(bootstrapAuth());
     // eslint-disable-next-line react-hooks/exhaustive-deps

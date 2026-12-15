@@ -3,6 +3,7 @@ import GameTable from '../components/game/GameTable';
 import PlayerHand from '../components/game/PlayerHand';
 import TeamScoreboard from '../components/game/TeamScoreboard';
 import TrumpIndicator from '../components/game/TrumpIndicator';
+import PairBadge from '../components/game/PairBadge';
 import GameStatus, { phaseLabel } from '../components/game/GameStatus';
 import PlayerAvatar from '../components/game/PlayerAvatar';
 import TrumpSelectPopup from '../components/game/TrumpSelectPopup';
@@ -36,6 +37,7 @@ export default function PreviewTable() {
   const [asOther, setAsOther] = useState(false);
   const [jokerInHand, setJokerInHand] = useState(false);
   const [jokerInTrick, setJokerInTrick] = useState(false);
+  const [pairShown, setPairShown] = useState(false);
   const theme = findTheme(themeKey);
   const deadline = useMemo(() => new Date(Date.now() + 25000).toISOString(), []);
 
@@ -69,6 +71,7 @@ export default function PreviewTable() {
           <button type="button" className="btn btn--sm" data-testid="toggle-joker-popup" onClick={() => { setPick({ canPick: true, status: 'OPEN', pickedSlot: null, hit: null, joker: null, swappedCard: null }); setPopup('joker'); }}>Joker pick</button>
           <button type="button" className="btn btn--sm" data-testid="toggle-joker-hand" onClick={() => setJokerInHand((j) => !j)}>Joker in hand</button>
           <button type="button" className="btn btn--sm" data-testid="toggle-joker-trick" onClick={() => setJokerInTrick((j) => !j)}>Joker in trick</button>
+          <button type="button" className="btn btn--sm" data-testid="toggle-pair" onClick={() => setPairShown((p) => !p)}>{pairShown ? 'Hide pair badge' : 'Show pair badge'}</button>
           <button type="button" className="btn btn--sm" data-testid="toggle-flip" onClick={() => { setRevealed(true); setFlip(true); }}>Flip 7th card</button>
         </div>
       </div>
@@ -93,6 +96,7 @@ export default function PreviewTable() {
         <SeventhCardIndicator seventh={seventh} flipping={flip} onFlipEnd={() => setFlip(false)} />
         <JokerStatusChip jokerStatus={jokerStatus} rules={rules} />
       </div>
+      {pairShown && <PairBadge myTeam="A" pair={{ hasTrumpPair: true, pairOwnerTeam: 'A', trumpSuit: 'D', originalBid: 20, pairAdjustment: -4, adjustedBid: 16 }} />}
       <div className="game__body">
         <GameTable game={game} deadline={deadline} />
       </div>

@@ -1,6 +1,8 @@
 import { SUIT_SYMBOL, SUIT_NAME, isRed } from '../../utils/cards';
+import { useBodyLock } from '../../utils/useBodyLock';
 
 export default function TrumpRevealModal({ reveal, players = [], onClose }) {
+  useBodyLock(!!(reveal && reveal.suit));
   if (!reveal || !reveal.suit) return null;
   const by = players.find((p) => p.seat === reveal.bySeat);
   return (

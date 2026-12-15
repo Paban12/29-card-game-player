@@ -3,6 +3,7 @@
  * the bid target for the declaring team, and tricks won. Uses only live server scores.
  */
 export const ROUND_TOTAL = 29;
+import { targetBid } from '../../utils/pair';
 
 export default function RoundPoints({ scores, contract = null, myTeam = null, round = null }) {
   const pts = (t) => Math.max(0, Number(scores?.[t]?.points) || 0);
@@ -10,7 +11,7 @@ export default function RoundPoints({ scores, contract = null, myTeam = null, ro
   const a = pts('A');
   const b = pts('B');
   const pct = (n) => `${Math.min(100, (n / ROUND_TOTAL) * 100)}%`;
-  const bid = Number(contract?.amount) || null;
+  const bid = targetBid(contract);
   const bidTeam = contract?.teamId || null;
   const need = bid && bidTeam ? Math.max(0, bid - pts(bidTeam)) : null;
   const made = bid && bidTeam ? pts(bidTeam) >= bid : false;

@@ -5,6 +5,7 @@ import { CoinIcon, TreasureChest } from '../art/Art';
 import CoinBurst, { useEscape } from './CoinBurst';
 import { claimDaily, closeDailyModal, selectRewards } from '../../features/rewards/rewardsSlice';
 import { fetchWallet } from '../../features/wallet/walletSlice';
+import { useBodyLock } from '../../utils/useBodyLock';
 
 /** Auto-shown modal with the 7-day ladder; today's card is highlighted and claimable once per day. */
 export default function DailyRewardModal() {
@@ -13,6 +14,7 @@ export default function DailyRewardModal() {
   const btn = useRef(null);
   const close = () => dispatch(closeDailyModal());
   useEscape(modalOpen, close);
+  useBodyLock(!!modalOpen && !!status);
   useEffect(() => { if (modalOpen && btn.current) btn.current.focus(); }, [modalOpen]);
   if (!modalOpen || !status) return null;
   const claimed = !!claimResult?.claimed || !status.canClaim;

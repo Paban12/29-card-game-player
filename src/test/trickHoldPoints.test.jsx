@@ -5,17 +5,17 @@ import RoundPoints from '../components/game/RoundPoints';
 import { validate } from '../utils/validate';
 
 const players = [0, 1, 2, 3].map((s) => ({ seat: s, username: `p${s}` }));
-const result = { winnerSeat: 2, points: 4, pauseMs: 5000, plays: [{ seat: 0, card: '7H' }, { seat: 1, card: 'JH' }, { seat: 2, card: '9H' }, { seat: 3, card: 'AH' }] };
+const result = { winnerSeat: 2, points: 4, pauseMs: 7000, plays: [{ seat: 0, card: '7H' }, { seat: 1, card: 'JH' }, { seat: 2, card: '9H' }, { seat: 3, card: 'AH' }] };
 
 describe('trick hold then points message', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
-  it('keeps the 4 cards 3 s, then shows the message 2 s, then ends', () => {
+  it('keeps the 4 cards 5 s, then shows the message 2 s, then ends', () => {
     const onDone = vi.fn();
     const phases = [];
     render(<TrickResult result={result} players={players} onDone={onDone} onPhase={(p) => phases.push(p)} />);
-    expect(HOLD_MS).toBe(3000);
-    act(() => { vi.advanceTimersByTime(2990); });
+    expect(HOLD_MS).toBe(5000);
+    act(() => { vi.advanceTimersByTime(4990); });
     expect(screen.queryByTestId('trick-result')).toBeNull();
     act(() => { vi.advanceTimersByTime(20); });
     expect(screen.getByTestId('trick-result')).toHaveTextContent('+4 pts');

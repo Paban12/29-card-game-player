@@ -64,7 +64,13 @@ describe('Store page', () => {
     fireEvent.click(screen.getByRole('button', { name: /buy for 150 coins/i }));
     const dlg = await screen.findByRole('dialog');
     expect(dlg).toHaveTextContent('Buy Ocean Blue?');
-    fireEvent.click(screen.getByRole('button', { name: /pay 150 coins/i }));
+    const modal = screen.getByTestId('purchase-modal');
+    expect(modal).toHaveTextContent('Ocean Blue');
+    expect(screen.getByTestId('pm-price')).toHaveTextContent('150');
+    expect(screen.getByTestId('pm-balance')).toHaveTextContent('500');
+    expect(screen.getByTestId('pm-after')).toHaveTextContent('350');
+    expect(document.body).toHaveClass('modal-open');
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(storeApi.buy).toHaveBeenCalledWith('ocean-blue'));
     expect(await screen.findByTestId('purchase-success')).toBeInTheDocument();
     expect(store.getState().wallet.balance).toBe(350);
@@ -76,9 +82,10 @@ describe('Store page', () => {
     renderWithProviders(<Store />, { store });
     fireEvent.click(await screen.findByTestId('item-dragon'));
     store.dispatch(balanceSet(100));
+    fireEvent.click(await screen.findByRole('button', { name: /buy for 1,500 coins/i }));
     const box = await screen.findByTestId('insufficient');
     expect(box).toHaveTextContent(/not enough coins/i);
-    expect(screen.queryByRole('button', { name: /buy for/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: /daily reward/i }));
     expect(store.getState().rewards.modalOpen ?? true).toBeTruthy();
     expect(storeApi.buy).not.toHaveBeenCalled();

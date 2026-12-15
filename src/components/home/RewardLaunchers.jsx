@@ -8,6 +8,7 @@ import { fetchSpin } from '../../features/missions/missionsSlice';
 import { formatCountdown } from '../../utils/rank';
 import { useNow } from './HomeWidgets';
 import LuckySpin from './LuckySpin';
+import { useBodyLock } from '../../utils/useBodyLock';
 
 /** Small prize wheel icon for the launcher tile. */
 function WheelIcon({ size = 40 }) {
@@ -33,10 +34,9 @@ export function SpinModal({ open, onClose }) {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden'; // page behind does not scroll; the modal does
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+  useBodyLock(open);
   if (!open) return null;
   // Portal to <body>: page-transition transforms would otherwise trap a fixed overlay inside the page.
   return createPortal(

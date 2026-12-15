@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { CoinIcon, LevelShield } from '../art/Art';
 import CoinBurst, { useEscape } from './CoinBurst';
 import { Confetti } from '../fx/Fx';
+import { useBodyLock } from '../../utils/useBodyLock';
 import { dismissLevelUp, selectCelebration } from '../../features/level/levelSlice';
 
 /** Celebration shown when the server emits `levelUp {level,reward}`. */
@@ -12,6 +13,7 @@ export default function LevelUpModal() {
   const btn = useRef(null);
   const close = () => dispatch(dismissLevelUp());
   useEscape(!!c, close);
+  useBodyLock(!!c);
   useEffect(() => { if (c && btn.current) btn.current.focus(); }, [c]);
   if (!c) return null;
   return (

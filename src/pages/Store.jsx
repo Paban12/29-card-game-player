@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBagShopping } from '@fortawesome/free-solid-svg-icons';
-import { ConfirmModal, PageHeader, StateBox } from '../components/common/Common';
+import { PageHeader, StateBox } from '../components/common/Common';
+import PurchaseConfirmModal from '../components/common/PurchaseConfirmModal';
+import { useBodyLock } from '../utils/useBodyLock';
 import CoinChip from '../components/rewards/CoinChip';
 import CoinBurst from '../components/rewards/CoinBurst';
-import { ItemTile, PriceTag, StorePreview, TABS } from '../components/store/StoreParts';
+import { ItemTile, PriceTag, StorePreview, Swatch, TABS } from '../components/store/StoreParts';
 import { buyItem, clearPurchase, equipItem, fetchStore, selectStore } from '../features/store/storeSlice';
 import { fetchWallet, selectBalance } from '../features/wallet/walletSlice';
 import { openDailyModal } from '../features/rewards/rewardsSlice';
@@ -28,6 +31,7 @@ export default function Store() {
   const list = useMemo(() => items.filter((i) => i.type === tab), [items, tab]);
   const picked = useMemo(() => items.find((i) => i.key === pickedKey && i.type === tab) || null, [items, pickedKey, tab]);
   const revealed = items.find((i) => i.key === revealKey) || null;
+  useBodyLock(!!revealed);
   const coins = typeof balance === 'number' ? balance : 0;
 
   useEffect(() => {
@@ -41,21 +45,12 @@ export default function Store() {
   };
   const equip = (key) => dispatch(equipItem(key));
 
-  const short = picked && !picked.owned && !picked.locked && picked.price > coins;
-
   let action = null;
   if (picked) {
     if (picked.equipped) action = <button type="button" className="btn btn--ghost btn--block" disabled>Equipped</button>;
     else if (picked.owned) action = <button type="button" className="btn btn--primary btn--block" disabled={busy === picked.key} onClick={() => equip(picked.key)}>Equip</button>;
     else if (picked.locked) action = <button type="button" className="btn btn--ghost btn--block" disabled>Unlocks at level {picked.minLevel}</button>;
-    else if (short) {
-      action = (
-        <div className="store-poor" data-testid="insufficient">
-          <div className="error-text" role="alert">Not enough coins. You need {(picked.price - coins).toLocaleString('en-US')} more.</div>
-          <button type="button" className="btn btn--ghost btn--block" onClick={() => dispatch(openDailyModal())}>Collect your daily reward</button>
-        </div>
-      );
-    } else action = <button type="button" className="btn btn--primary btn--block" disabled={busy === picked.key} onClick={() => setConfirm(true)}>Buy for {picked.price.toLocaleString('en-US')} coins</button>;
+    else action = <button type="button" className="btn btn--primary btn--block" disabled={busy === picked.key} onClick={() => setConfirm(true)}>Buy for {picked.price.toLocaleString('en-US')} coins</button>;
   }
 
   return (
@@ -97,20 +92,18 @@ export default function Store() {
         </div>
       </StateBox>
 
-      <ConfirmModal
+      <PurchaseConfirmModal
         open={confirm && !!picked}
-        title={`Buy ${picked?.name || ''}?`}
-        confirmLabel={`Pay ${picked?.price?.toLocaleString('en-US') || 0} coins`}
-        cancelLabel="Cancel"
+        item={picked && { name: picked.name, price: picked.price, kind: TABS.find((x) => x.type === picked.type)?.label, preview: <Swatch item={picked} /> }}
+        balance={coins}
         busy={busy === picked?.key}
         error={confirm ? error : null}
         onConfirm={buy}
         onCancel={() => setConfirm(false)}
-      >
-        <p>You have {coins.toLocaleString('en-US')} coins. After this purchase you will have {Math.max(0, coins - (picked?.price || 0)).toLocaleString('en-US')}.</p>
-      </ConfirmModal>
+        onGetCoins={() => { setConfirm(false); dispatch(openDailyModal()); }}
+      />
 
-      {revealed && (
+      {revealed && createPortal(
         <div className="overlay" onClick={() => setRevealKey(null)}>
           <div className="modal reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-title" data-testid="purchase-success" style={{ '--rarity': RARITY_COLOR[revealed.rarity] }} onClick={(e) => e.stopPropagation()}>
             <CoinBurst count={16} />
@@ -122,7 +115,8 @@ export default function Store() {
               <button type="button" className="btn btn--primary" onClick={() => { equip(revealed.key); setRevealKey(null); }}>Equip now</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

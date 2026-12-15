@@ -16,7 +16,7 @@ export default function TrumpSelectPopup({ onSelect, onSeventh, submitting = fal
     else onSelect && onSelect(choice);
   };
   return (
-    <div className="popup-backdrop" data-testid="trump-select-popup">
+    <div className="popup-backdrop popup-backdrop--trump" data-testid="trump-select-popup">
       <div className="popup popup--trump panel-sheet" role="dialog" aria-modal="true" aria-label="Choose trump" data-testid="trump-selector">
         <b className="popup__title">{hiddenTrump ? 'Choose your hidden trump' : 'Choose the trump suit'}</b>
         <TrumpHand hand={hand} highlight={choice} />

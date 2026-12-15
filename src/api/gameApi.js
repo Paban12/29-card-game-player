@@ -14,6 +14,7 @@ export const gameApi = {
   double: (id, actionId) => api.post(`/games/${id}/double`, { actionId }).then(unwrap),
   redouble: (id, actionId) => api.post(`/games/${id}/redouble`, { actionId }).then(unwrap),
   declineDouble: (id, actionId) => api.post(`/games/${id}/decline-double`, { actionId }).then(unwrap),
+  declarePair: (id, actionId) => api.post(`/games/${id}/declare-pair`, { actionId }).then(unwrap),
   leave: (id) => api.post(`/games/${id}/leave`).then(unwrap),
   history: (id) => api.get(`/games/${id}/history`).then(unwrap),
   result: (id) => api.get(`/games/${id}/result`).then(unwrap),

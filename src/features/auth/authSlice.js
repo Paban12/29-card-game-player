@@ -2,12 +2,15 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import authApi from '../../api/authApi';
 import userApi from '../../api/userApi';
 import { clearTokens, getTokens, setTokens } from '../../utils/storage';
-import { normalizeError } from '../../api/axiosInstance';
+import { normalizeError, markSessionActive } from '../../api/axiosInstance';
 import { flattenUser } from '../../utils/normalize';
 
 const errMsg = (e) => e?.normalized?.message || normalizeError(e).message;
 
-const persist = (data) => setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+const persist = (data) => {
+  markSessionActive();
+  setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
+};
 
 export const login = createAsyncThunk('auth/login', async (body, { rejectWithValue }) => {
   try {
@@ -148,6 +151,10 @@ const authSlice = createSlice({
     b.addCase(bootstrapAuth.fulfilled, (s, { payload }) => {
       s.user = payload;
       s.bootstrapped = true;
+      // a 401 on startup may have refreshed the tokens: keep the store (and the socket) on the fresh ones
+      const t = getTokens();
+      s.accessToken = t.accessToken || s.accessToken;
+      s.refreshToken = t.refreshToken || s.refreshToken;
     }).addCase(bootstrapAuth.rejected, (s) => {
       s.bootstrapped = true;
       s.accessToken = getTokens().accessToken || null;

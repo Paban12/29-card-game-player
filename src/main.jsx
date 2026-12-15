@@ -21,6 +21,9 @@ import './styles/neon.scss';
 import './styles/auth.scss';
 import './styles/onboarding.scss';
 import './styles/roundpoints.scss';
+import './styles/pair.scss';
+import './styles/gameresult.scss';
+import './styles/modals.scss';
 
 installAudioUnlock();
 // Keep the sound switch in step with Settings -> Sound effects, and click buttons with a soft tap.

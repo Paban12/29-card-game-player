@@ -1,0 +1,73 @@
+// Shared modal rules. Loaded last: every popup fits the screen without inner scrolling (dvh based, 360x640 and up)
+// and the page behind it never scrolls (body.modal-open, set by useBodyLock).
+$m-safe-y: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+
+body.modal-open { overflow: hidden; overscroll-behavior: none; }
+
+.overlay, .popup-backdrop, .nx-modal-overlay, .pm-overlay { overflow: hidden !important; overscroll-behavior: contain; }
+.overlay, .nx-modal-overlay { padding: calc(clamp(8px, 2dvh, 20px) + env(safe-area-inset-top, 0px)) clamp(10px, 3vw, 20px) calc(clamp(8px, 2dvh, 20px) + env(safe-area-inset-bottom, 0px)); }
+
+.modal, .nx-modal, .popup-backdrop .popup.panel-sheet, .popup-backdrop--trump .popup--trump, .modal.daily, .modal.levelup, .modal--confirm {
+  max-height: calc(100dvh - 20px - #{$m-safe-y}) !important; overflow: hidden !important;
+}
+.modal { padding: clamp(10px, 2.2dvh, 22px); max-width: min(100%, 360px);
+  h3 { margin: 0 0 clamp(4px, 0.9dvh, 8px); font-size: clamp(1rem, 2.7dvh, 1.25rem); }
+  p { margin: clamp(3px, 0.7dvh, 8px) 0; font-size: clamp(0.8rem, 2dvh, 0.95rem); }
+  .btn { min-height: clamp(38px, 6dvh, 44px); }
+  .grid-2 { margin-top: clamp(6px, 1.4dvh, 14px) !important; }
+  .modal__suit { font-size: clamp(2.4rem, 8dvh, 4rem); line-height: 1.1; }
+  table { font-size: clamp(0.78rem, 2dvh, 0.95rem); td, th { padding: clamp(2px, 0.6dvh, 6px); } }
+}
+.modal.daily, .modal.levelup { max-width: min(100%, 420px); }
+
+// daily reward + level up
+.daily__hero { height: clamp(48px, 11dvh, 96px) !important; svg { height: 100%; width: auto; } }
+.levelup__hero { height: clamp(64px, 15dvh, 130px) !important; svg { height: 100%; width: auto; } }
+.daily__ladder { gap: clamp(3px, 0.8dvh, 6px); }
+.daily__day { padding: clamp(2px, 0.7dvh, 6px) 2px !important; font-size: clamp(0.66rem, 1.8dvh, 0.8rem); svg { width: clamp(18px, 3.6dvh, 28px); height: auto; } }
+.daily__won { margin-top: clamp(4px, 1dvh, 10px) !important; }
+
+// purchase confirmation (store items and table themes)
+.pm-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; background: rgba(0, 8, 6, 0.75); backdrop-filter: blur(4px);
+  padding: calc(clamp(8px, 2dvh, 20px) + env(safe-area-inset-top, 0px)) 14px calc(clamp(8px, 2dvh, 20px) + env(safe-area-inset-bottom, 0px)); }
+.pm { width: min(100%, 340px); max-height: calc(100dvh - 24px - #{$m-safe-y}); overflow: hidden; display: flex; flex-direction: column; gap: clamp(5px, 1.2dvh, 10px); text-align: center;
+  padding: clamp(10px, 2.2dvh, 18px); border-radius: 18px; border: 1.5px solid #e5b94a; background: linear-gradient(170deg, #17402f, #0b241b); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  h3 { margin: 0; font-size: clamp(1rem, 2.8dvh, 1.2rem); background: linear-gradient(180deg, #f9de8c, #e5b94a 60%, #c99a2c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  &__preview { flex: none; height: clamp(64px, 17dvh, 130px); display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #1a5a40, #0a2a1f);
+    > * { transform: scale(1.3); transform-origin: center; } }
+  &__name { display: flex; align-items: center; justify-content: center; gap: 8px; b { color: #fff4d0; } }
+  &__kind { font-size: 0.7rem; padding: 1px 8px; border-radius: 999px; color: #f9de8c; border: 1px solid rgba(229, 185, 74, 0.5); }
+  &__rows { margin: 0; display: grid; gap: clamp(2px, 0.6dvh, 5px);
+    > div { display: flex; justify-content: space-between; align-items: center; padding: clamp(3px, 0.8dvh, 6px) 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.28); font-size: clamp(0.8rem, 2.1dvh, 0.92rem); }
+    dt { color: #b9cfc3; } dd { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: #fff4d0; }
+    .is-bad dd { color: #ff7a7f; } }
+  &__poor { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 10px; font-size: 0.82rem; color: #ffd4d6; background: rgba(160, 30, 40, 0.35); border: 1px solid rgba(255, 122, 127, 0.5); b { color: #ff9a9e; } }
+  &__link { align-self: center; margin-top: 2px; padding: 4px 8px; background: none; border: 0; color: #f9de8c; font-weight: 800; text-decoration: underline; min-height: 32px; }
+  &__err { margin: 0; font-size: 0.8rem; }
+  &__actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; .btn { min-height: clamp(38px, 6dvh, 44px); } }
+}
+html[data-anim='on'] .pm { animation: modalIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+
+// avatar picker fits a modal: 4 columns, shrinks on short screens
+.avatar-picker { gap: clamp(4px, 1dvh, 10px); }
+@media (max-height: 620px) { .avatar-picker__item { min-width: 0; min-height: 0; zoom: 0.82; } }
+@media (max-height: 540px) { .avatar-picker { grid-template-columns: repeat(6, 1fr); } .avatar-picker__item { zoom: 0.62; } }
+
+// trump pick: one row of suit cards (4, or 5 with the 7th card option)
+.suit-cards { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; gap: clamp(4px, 1.2vw, 10px); }
+.suit-card { min-height: clamp(78px, 14dvh, 104px); padding: 6px 2px; &__pip { font-size: clamp(1.5rem, 5dvh, 2.3rem); } &__hint { font-size: 0.55rem; line-height: 1.1; } }
+.popup-backdrop .popup.panel-sheet { gap: clamp(6px, 1.4dvh, 12px); padding: clamp(8px, 1.6dvh, 12px); }
+.joker-slot, .seventh-slot { min-height: 0 !important; max-height: 24dvh; }
+.seventh-others .pcard { width: clamp(46px, 9dvh, 64px); height: clamp(66px, 13dvh, 92px); }
+.popup-backdrop--trump .popup--trump { background: rgba(8, 24, 18, 0.94); }
+
+// bottom sheets (bidding, doubling)
+.panel-sheet { overflow: hidden; }
+.panel-sheet .bid-grid { margin: clamp(4px, 1dvh, 8px) 0; button { padding: clamp(5px, 1dvh, 8px) 0; } }
+
+// confirm / leave
+.modal--confirm p { font-size: clamp(0.8rem, 2dvh, 0.92rem); }
+
+// spin modal: wheel scales with height
+.nx-modal { .nx-spin__stage { max-width: min(100%, 240px, 36dvh); } .nx-spin__wheel { max-width: none !important; height: 100% !important; } .nx-spin { padding-top: clamp(8px, 2dvh, 18px) !important; } }
+@media (max-height: 600px) { .pm__preview > * { transform: scale(1); } }

@@ -1,0 +1,97 @@
+// Final result screen: gold ribbon title, team boxes and a compact round table that fits one phone screen.
+$g-gold: linear-gradient(180deg, #f9de8c 0%, #e5b94a 55%, #c99a2c 100%);
+$gold-line: #e5b94a;
+
+.gr-page {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: clamp(6px, 1.4dvh, 12px); overflow: hidden;
+  padding: calc(clamp(8px, 1.8dvh, 16px) + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(clamp(8px, 1.8dvh, 16px) + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  background: radial-gradient(120% 80% at 50% 0%, #11603f 0%, #0a3a29 45%, #06241a 100%);
+  > * { min-height: 0; }
+}
+
+.gr { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 1.2dvh, 10px); min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; text-align: center; }
+
+// ---- ribbon + laurel
+.gr-ribbon { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: clamp(2px, 1dvh, 10px);
+  &__title { position: relative; padding: clamp(4px, 1dvh, 9px) clamp(26px, 9vw, 44px); border-radius: 10px; border: 2px solid $gold-line; font-weight: 900; font-size: clamp(1.4rem, 4.6dvh, 2rem); letter-spacing: 0.5px; line-height: 1.1;
+    background: linear-gradient(180deg, #1c7a52, #0d4a32); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(0, 0, 0, 0.25);
+    span { background: $g-gold; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(60, 35, 0, 0.7)); }
+    &::before, &::after { content: ''; position: absolute; top: 55%; width: 26px; height: 70%; z-index: -1; background: linear-gradient(180deg, #c99a2c, #8c6414); border: 2px solid $gold-line; }
+    &::before { left: -16px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%); }
+    &::after { right: -16px; clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%); }
+  }
+  &--loss &__title { background: linear-gradient(180deg, #a3262c, #5e1015); }
+  &--draw &__title { background: linear-gradient(180deg, #3a5a7a, #1d3248); }
+}
+.gr-laurel { width: clamp(22px, 7vw, 34px); height: auto; flex: none; &--flip { transform: scaleX(-1); } }
+.gr-trophy { width: clamp(34px, 8dvh, 54px); height: auto; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); &--sm { width: 22px; filter: none; } }
+
+.gr-sub { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: clamp(0.95rem, 2.6dvh, 1.1rem); color: #f9de8c; }
+
+// ---- team boxes
+.gr-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; }
+.gr-team { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: clamp(5px, 1dvh, 9px) 6px; border-radius: 12px; border: 1.5px solid rgba(229, 185, 74, 0.55);
+  &--A { background: linear-gradient(180deg, #1a6a47, #0f4630); }
+  &--B { background: linear-gradient(180deg, #7a2430, #4a131b); }
+  &.is-win { border-color: #f9de8c; box-shadow: 0 0 14px rgba(229, 185, 74, 0.45); }
+  &__name { display: flex; align-items: center; gap: 6px; text-align: left; line-height: 1.1; b { display: block; font-size: 0.85rem; color: #f3ead0; } small { font-size: 0.68rem; color: #c9d8cf; } }
+  &__ico { font-size: 1.05rem; color: #f9de8c; }
+  &__score { font-size: clamp(1.7rem, 5.4dvh, 2.4rem); line-height: 1; font-weight: 900; color: #fff4d0; }
+  &__you { position: absolute; top: -8px; right: 8px; padding: 0 6px; font-size: 0.6rem; font-style: normal; font-weight: 800; border-radius: 8px; color: #3a2600; background: $g-gold; }
+}
+
+.gr-played { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; color: #cfe0d6; font-size: 0.8rem;
+  &::before, &::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(229, 185, 74, 0.6)); }
+  &::after { transform: scaleX(-1); }
+  span { padding: 2px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(229, 185, 74, 0.35); }
+}
+
+// ---- table
+.gr-table { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; border-radius: 12px; border: 1.5px solid rgba(229, 185, 74, 0.5); background: rgba(3, 20, 14, 0.55); overflow: hidden;
+  &__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+}
+.gr-row { display: grid; grid-template-columns: 30px 44px minmax(38px, 1fr) 70px 24px 28px 28px 30px; align-items: center; justify-items: center; gap: 3px; padding: 0 6px; flex: 1 1 0; min-height: clamp(30px, 5.4dvh, 44px); max-height: 52px; font-size: clamp(0.7rem, 1.9dvh, 0.82rem); color: #eaf3ee; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  &:last-child { border-bottom: 0; }
+  &--head { flex: none; min-height: 30px; max-height: none; font-size: 0.68rem; font-weight: 800; color: #f9de8c; background: rgba(0, 0, 0, 0.35); small { display: block; font-size: 0.55rem; font-weight: 600; opacity: 0.85; line-height: 1; } }
+  .is-pos { color: #5fe0a4; font-weight: 800; }
+  .is-neg { color: #ff7a7f; font-weight: 800; }
+}
+.gr-rd { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-weight: 900; font-size: 0.72rem; color: #3a2600; background: $g-gold; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+.gr-tb { display: block; font-size: 0.5rem; color: #cfe0d6; }
+.gr-bid { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 34px; padding: 1px 6px; border-radius: 8px; line-height: 1.05; background: rgba(255, 255, 255, 0.08);
+  b { font-size: 0.62rem; opacity: 0.9; }
+  em { font-style: normal; font-weight: 900; }
+  &--A { background: linear-gradient(180deg, #1f7a55, #124c37); }
+  &--B { background: linear-gradient(180deg, #8a2a36, #561820); }
+}
+.gr-pair { position: absolute; top: -5px; right: -7px; padding: 0 3px; border-radius: 6px; font-size: 0.5rem; font-weight: 900; text-decoration: none; color: #3a2600; background: $g-gold; line-height: 1.3; }
+.gr-pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; font-style: normal; font-weight: 800; font-size: 0.64rem; color: #fff;
+  svg { width: 9px; height: 9px; }
+  &.is-made { background: linear-gradient(180deg, #2f9e66, #1b6b44); }
+  &.is-failed { background: linear-gradient(180deg, #c23a43, #7d1b22); }
+}
+.gr-tot { font-weight: 900; }
+.gr-note { margin: 0; font-size: 0.8rem; color: #cfe0d6; }
+
+// ---- actions
+.gr-actions { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; }
+.gr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: 12px; font-weight: 900; font-size: 1rem; text-decoration: none; cursor: pointer; transition: transform 0.15s, filter 0.15s;
+  &--gold { color: #3a2600; border: 0; background: $g-gold; box-shadow: 0 3px 0 #8c6414, 0 6px 14px rgba(0, 0, 0, 0.4); }
+  &--dark { color: #f3ead0; background: linear-gradient(180deg, #123629, #0a2219); border: 1.5px solid rgba(229, 185, 74, 0.55); }
+  &:active { transform: translateY(1px); }
+}
+
+// ---- motion (subtle; off when animations are disabled or reduced motion is requested)
+html[data-anim='on'] {
+  .gr-ribbon__title { animation: grRibbon 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  .gr-trophy:not(.gr-trophy--sm) { animation: grPop 0.6s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  .gr-row { animation: grRow 0.35s ease-out both; @for $i from 1 through 8 { &:nth-child(#{$i}) { animation-delay: #{0.12 + $i * 0.05}s; } } }
+  .gr-btn--gold { animation: grGlow 2.4s ease-in-out infinite; }
+}
+@keyframes grRibbon { from { opacity: 0; transform: translateY(-10px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes grPop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+@keyframes grRow { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes grGlow { 50% { box-shadow: 0 3px 0 #8c6414, 0 6px 14px rgba(0, 0, 0, 0.4), 0 0 16px rgba(229, 185, 74, 0.55); } }
+@media (prefers-reduced-motion: reduce) {
+  .gr-ribbon__title, .gr-trophy, .gr-row, .gr-btn--gold { animation: none !important; }
+}

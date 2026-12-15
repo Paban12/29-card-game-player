@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useBodyLock } from '../../utils/useBodyLock';
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n ?? 0}`);
 
@@ -14,6 +15,7 @@ export default function RoundResult({ result, totalRounds = 6, seconds = 3, onDo
   useEffect(() => {
     if (result && left <= 0) onDone?.();
   }, [left, result, onDone]);
+  useBodyLock(!!result);
   if (!result) return null;
   const d = result.gamePointsDelta || { A: 0, B: 0 };
   const m = result.matchScore || { A: 0, B: 0 };
@@ -27,6 +29,14 @@ export default function RoundResult({ result, totalRounds = 6, seconds = 3, onDo
           <b data-testid="round-outcome">{result.success ? 'Success' : 'Failed'}</b>
           {' '}<span className="badge" data-testid="round-multiplier">x{result.multiplier || 1}</span>
         </p>
+        {result.hasTrumpPair && (
+          <p data-testid="round-pair">
+            Trump Pair ({result.pairOwnerTeam === result.declarerTeam ? 'bidding team' : 'defending team'}):
+            {' '}original bid <b data-testid="round-original-bid">{result.originalBid}</b>,
+            {' '}adjustment <b data-testid="round-adjustment">{signed(result.pairAdjustment)}</b>,
+            {' '}adjusted bid <b data-testid="round-adjusted-bid">{result.adjustedBid}</b>
+          </p>
+        )}
         <table>
           <thead><tr><th>Team</th><th>Round</th><th>Total</th></tr></thead>
           <tbody>

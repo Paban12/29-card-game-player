@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { gameStateReceived, gameEventReceived } from '../game/gameSlice';
+import { gameStateReceived, gameEventReceived, pairFields } from '../game/gameSlice';
 
 const emptyScores = () => ({ A: { points: 0, tricks: 0 }, B: { points: 0, tricks: 0 } });
 
@@ -42,6 +42,8 @@ const scoreSlice = createSlice({
         if (data.matchScore) s.matchScore = { ...s.matchScore, ...data.matchScore };
       } else if (type === 'doubleUpdated') {
         if (data.multiplier) s.multiplier = data.multiplier;
+      } else if (type === 'pairDeclared') {
+        if (s.contract) s.contract = { ...s.contract, originalBid: data.originalBid, pairAdjustment: data.pairAdjustment, adjustedBid: data.adjustedBid };
       } else if (type === 'roundStarted') {
         s.round = data.round ?? data.roundNumber ?? s.round;
         if (data.totalRounds) s.totalRounds = data.totalRounds;
@@ -63,6 +65,7 @@ const scoreSlice = createSlice({
           multiplier: data.multiplier ?? 1,
           gamePointsDelta: data.gamePointsDelta,
           matchScore: data.matchScore,
+          ...pairFields(data),
         };
         s.roundResults = [...s.roundResults.filter((r) => r.round !== entry.round), entry];
       }

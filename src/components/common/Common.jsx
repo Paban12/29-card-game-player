@@ -1,4 +1,6 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useBodyLock } from '../../utils/useBodyLock';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -51,6 +53,7 @@ export function RefreshButton({ onClick, busy = false, label = 'Refresh' }) {
 /** Accessible confirmation dialog: focus moves in, Escape cancels, focus returns to the opener. */
 export function ConfirmModal({ open, title, children, confirmLabel = 'Confirm', cancelLabel = 'Stay', danger = false, busy = false, error = null, onConfirm, onCancel }) {
   const cancelRef = useRef(null);
+  useBodyLock(open);
   useEffect(() => {
     if (!open) return undefined;
     const opener = document.activeElement;
@@ -66,7 +69,7 @@ export function ConfirmModal({ open, title, children, confirmLabel = 'Confirm', 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="overlay" onClick={() => !busy && onCancel?.()}>
       <div className="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}>
         <h3 id="confirm-title">{title}</h3>
@@ -79,7 +82,8 @@ export function ConfirmModal({ open, title, children, confirmLabel = 'Confirm', 
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -15,6 +15,7 @@ import CoinChip from '../components/rewards/CoinChip';
 import { RankBadge } from '../components/home/HomeWidgets';
 import { rankForLevel } from '../utils/rank';
 import { fetchLevel, selectLevel } from '../features/level/levelSlice';
+import { useBodyLock } from '../utils/useBodyLock';
 
 /** Modal to change only the avatar. Saves on "Save". */
 function ChangeAvatarModal({ open, current, onClose }) {
@@ -28,6 +29,7 @@ function ChangeAvatarModal({ open, current, onClose }) {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open, busy, onClose]);
+  useBodyLock(open);
   if (!open) return null;
   const save = async () => {
     setBusy(true);

@@ -22,6 +22,16 @@ export const revealTrump = createAsyncThunk('trump/reveal', async ({ gameId }, {
   }
 });
 
+/** Declare the trump King & Queen pair (the server re-checks hand, trump suit and team). */
+export const declarePair = createAsyncThunk('trump/declarePair', async ({ gameId }, { rejectWithValue }) => {
+  try {
+    await emitOrRest('pair:declare', { gameId }, (b) => gameApi.declarePair(gameId, b.actionId));
+    return true;
+  } catch (e) {
+    return rejectWithValue(err(e));
+  }
+});
+
 const initialState = { selected: false, suit: null, revealed: false, declarerSeat: null, submitting: false, error: null };
 
 const trumpSlice = createSlice({

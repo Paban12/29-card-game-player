@@ -7,6 +7,8 @@ import { clearChat } from '../features/chat/chatSlice';
 import { StateBox } from '../components/common/Common';
 import GameResult from '../components/game/GameResult';
 import { Confetti } from '../components/fx/Fx';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faHouse, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 
 export default function Result() {
   const { gameId } = useParams();
@@ -24,21 +26,18 @@ export default function Result() {
   };
   const won = !!result && !result.draw && (result.myTeam || myTeam) && result.winnerTeam === (result.myTeam || myTeam);
   return (
-    <div className="page">
+    <div className={`gr-page ${won ? 'gr-page--win' : ''}`} data-testid="result-page">
       {won && <Confetti />}
-      {result && (
-        <div className="celebrate" data-testid="celebrate">
-          <span className="celebrate__trophy" aria-hidden="true">{won ? '\uD83C\uDFC6' : '\uD83C\uDCCF'}</span>
-          <h2>{result.draw ? 'It is a draw' : won ? 'Victory!' : 'Good game'}</h2>
-        </div>
-      )}
-      <h2 className="page__title">Game result</h2>
       <StateBox loading={loading && !result} error={!result ? error : null} empty={!loading && !result && !error} emptyText="Result not available yet" onRetry={() => dispatch(fetchGameResult(gameId))}>
         <GameResult result={result} myTeam={result?.myTeam || myTeam} />
       </StateBox>
-      <div className="grid-2">
-        <button type="button" className="btn btn--primary" onClick={() => { done(); navigate('/rooms'); }}>Play again</button>
-        <Link to="/" className="btn btn--ghost" onClick={done}>Home</Link>
+      <div className="gr-actions">
+        <button type="button" className="gr-btn gr-btn--gold" onClick={() => { done(); navigate('/rooms'); }}>
+          <FontAwesomeIcon icon={faRotateRight} /> Play Again
+        </button>
+        <Link to="/" className="gr-btn gr-btn--dark" onClick={done}>
+          <FontAwesomeIcon icon={faHouse} /> Home
+        </Link>
       </div>
     </div>
   );

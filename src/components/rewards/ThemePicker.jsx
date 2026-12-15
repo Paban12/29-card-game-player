@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { CardBackSample, CoinIcon, ThemeThumb } from '../art/Art';
 import { buyTheme, selectThemeKey, selectThemes } from '../../features/themes/themesSlice';
-import { fetchWallet } from '../../features/wallet/walletSlice';
+import { fetchWallet, selectBalance } from '../../features/wallet/walletSlice';
+import { openDailyModal } from '../../features/rewards/rewardsSlice';
+import PurchaseConfirmModal from '../common/PurchaseConfirmModal';
 
 const accessText = (t) => (t.access === 'FREE' ? 'Free' : t.access === 'LEVEL' ? `Unlocks at level ${t.minLevel}` : `${t.price} coins${t.minLevel > 1 ? ` - level ${t.minLevel}` : ''}`);
 
@@ -10,19 +13,27 @@ const accessText = (t) => (t.access === 'FREE' ? 'Free' : t.access === 'LEVEL' ?
 export default function ThemePicker({ onPreview, previewKey = null }) {
   const dispatch = useDispatch();
   const { list, selected, busy } = useSelector(selectThemes);
+  const balance = useSelector(selectBalance);
+  const [buying, setBuying] = useState(null);
+  const buy = async (t) => {
+    const r = await dispatch(buyTheme(t.key));
+    if (!r.error) {
+      dispatch(fetchWallet());
+      setBuying(null);
+      toast.success(`${t.name} unlocked`, { toastId: `buy-${t.key}` });
+    }
+  };
   const act = async (t) => {
     if (t.owned) {
       const r = await dispatch(selectThemeKey(t.key));
       if (!r.error) toast.success(`${t.name} selected`, { toastId: `theme-${t.key}` });
       return;
     }
-    const r = await dispatch(buyTheme(t.key));
-    if (!r.error) {
-      dispatch(fetchWallet());
-      toast.success(`${t.name} unlocked`, { toastId: `buy-${t.key}` });
-    }
+    if (t.price > 0) setBuying(t); // always confirm a paid purchase in the shared modal
+    else buy(t);
   };
   return (
+    <>
     <ul className="theme-grid" aria-label="Table themes">
       {list.map((t) => {
         const isSel = t.key === selected;
@@ -51,5 +62,15 @@ export default function ThemePicker({ onPreview, previewKey = null }) {
         );
       })}
     </ul>
+    <PurchaseConfirmModal
+      open={!!buying}
+      item={buying && { name: buying.name, price: buying.price, kind: 'Table theme', preview: <ThemeThumb theme={buying} width={120} /> }}
+      balance={balance}
+      busy={!!buying && busy === buying.key}
+      onConfirm={() => buy(buying)}
+      onCancel={() => setBuying(null)}
+      onGetCoins={() => { setBuying(null); dispatch(openDailyModal()); }}
+    />
+    </>
   );
 }

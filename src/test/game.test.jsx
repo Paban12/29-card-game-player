@@ -142,7 +142,7 @@ describe('PlayerHand card selection', () => {
 describe('Result screen', () => {
   it('renders a win', () => {
     render_(<GameResult myTeam="A" result={{ winnerTeam: 'A', scores: { A: { points: 20, tricks: 5 }, B: { points: 8, tricks: 3 } }, contract: { teamId: 'A', amount: 18 }, contractMade: true }} />);
-    expect(screen.getByText('You Won!')).toBeInTheDocument();
+    expect(screen.getByText('You Win!')).toBeInTheDocument();
     expect(screen.getByText(/bid 18 - made/)).toBeInTheDocument();
   });
 

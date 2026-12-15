@@ -39,6 +39,16 @@ export const fetchGameHistory = createAsyncThunk('game/fetchHistory', async (id,
   }
 });
 
+/** Trump pair info carried by a round result (bid shown as original -> adjusted). */
+export const pairFields = (d) => ({
+  hasTrumpPair: !!d.hasTrumpPair,
+  pairOwnerTeam: d.pairOwnerTeam ?? null,
+  trumpSuit: d.trumpSuit ?? null,
+  originalBid: d.originalBid ?? d.bid,
+  pairAdjustment: d.pairAdjustment ?? 0,
+  adjustedBid: d.adjustedBid ?? d.bid,
+});
+
 const initialState = {
   gameId: null,
   data: null,
@@ -140,7 +150,14 @@ const gameSlice = createSlice({
             g.doubling = { ...g.doubling, canDouble: false, canRedouble: false, canDecline: false, whoCanAct: null };
           }
           break;
+        case 'pairDeclared':
+          g.pair = { hasTrumpPair: true, pairOwnerTeam: data.pairOwnerTeam, trumpSuit: data.trumpSuit ?? g.pair?.trumpSuit ?? null, originalBid: data.originalBid, pairAdjustment: data.pairAdjustment, adjustedBid: data.adjustedBid, declaredBySeat: data.declaredBySeat };
+          g.canDeclarePair = false;
+          if (g.contract) g.contract = { ...g.contract, originalBid: data.originalBid, pairAdjustment: data.pairAdjustment, adjustedBid: data.adjustedBid };
+          break;
         case 'roundStarted':
+          g.pair = null;
+          g.canDeclarePair = false;
           g.round = data.round ?? data.roundNumber ?? g.round;
           if (data.totalRounds) g.totalRounds = data.totalRounds;
           if (data.dealerSeat !== undefined) g.dealerSeat = data.dealerSeat;
@@ -159,6 +176,7 @@ const gameSlice = createSlice({
             multiplier: data.multiplier ?? 1,
             gamePointsDelta: data.gamePointsDelta,
             matchScore: data.matchScore,
+            ...pairFields(data),
           };
           g.roundResults = [...(g.roundResults || []).filter((r) => r.round !== entry.round), entry];
           if (data.matchScore) g.matchScore = { ...(g.matchScore || {}), ...data.matchScore };

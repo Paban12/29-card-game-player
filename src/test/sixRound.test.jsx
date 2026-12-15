@@ -99,7 +99,7 @@ describe('result screen', () => {
   it('renders per-round table, cumulative scores and winner', () => {
     const result = normalizeResult({ winnerTeam: 'A', matchScore: { A: 3, B: -3 }, rounds, roundsPlayed: 2 });
     render(<GameResult result={result} myTeam="A" />);
-    expect(screen.getByTestId('result-banner')).toHaveTextContent('You Won!');
+    expect(screen.getByTestId('result-banner')).toHaveTextContent('You Win!');
     expect(screen.getByTestId('final-B')).toHaveTextContent('-3');
     expect(screen.getByTestId('round-row-2')).toHaveTextContent('Failed');
   });
