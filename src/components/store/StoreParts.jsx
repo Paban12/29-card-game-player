@@ -1,7 +1,7 @@
 import { CoinIcon } from '../art/Art';
 import PlayingCard from '../game/PlayingCard';
 import { themeVars } from '../../utils/themes';
-import { SUIT_SCHEMES, RARITY_COLOR } from '../../utils/cosmetics';
+import { SUIT_SCHEMES, RARITY_COLOR, NEW_KEYS } from '../../utils/cosmetics';
 import { SUIT_SYMBOL } from '../../utils/cards';
 
 export const TABS = [
@@ -47,8 +47,9 @@ export function StorePreview({ item, selected, themeList = [] }) {
 }
 
 /** Small visual swatch for one catalog item. */
-export function Swatch({ item }) {
+export function Swatch({ item, wide = false }) {
   if (item.type === 'CARD_BACK') return <PlayingCard faceDown back={item.key} small />;
+  if (item.type === 'CARD_FACE' && item.config?.image) return <img className={wide ? 'art-strip' : 'art-hero'} src={wide ? item.config.strip : item.config.image} alt="" data-testid={`art-${item.key}`} />;
   if (item.type === 'CARD_FACE') return <PlayingCard card="AS" face={item.key} small display />;
   if (item.type === 'SUIT_COLORS') {
     const s = SUIT_SCHEMES[item.key] || item.config || {};
@@ -59,7 +60,8 @@ export function Swatch({ item }) {
     );
   }
   const f = item.config?.felt;
-  return <span className="theme-swatch" aria-hidden="true" style={{ background: f ? `radial-gradient(circle at 50% 40%, ${f.base}, ${f.mid} 65%, ${f.edge})` : '#0b5a3a', borderColor: item.config?.rim?.highlight }} />;
+  if (item.config?.image) return <img className="theme-art" src={item.config.image} alt="" data-testid={`art-${item.key}`} />;
+  return <span className="theme-swatch" aria-hidden="true" data-fx={item.key} style={{ '--sw-felt': f ? `radial-gradient(circle at 50% 40%, ${f.base}, ${f.mid} 65%, ${f.edge})` : '#0b5a3a', borderColor: item.config?.rim?.highlight }} />;
 }
 
 export function PriceTag({ item }) {
@@ -72,6 +74,10 @@ export function PriceTag({ item }) {
   );
 }
 
+export const isNewItem = (item) => NEW_KEYS.includes(item.key);
+/** NEW, POPULAR or HOT: the catalog badge when the item has one, else NEW for the newest keys. */
+export const itemBadge = (item) => item.config?.badge || (isNewItem(item) ? 'NEW' : null);
+
 export function ItemTile({ item, active, onPick }) {
   const color = RARITY_COLOR[item.rarity] || RARITY_COLOR.COMMON;
   return (
@@ -80,10 +86,11 @@ export function ItemTile({ item, active, onPick }) {
       className={`store-item store-item--${item.rarity.toLowerCase()} ${active ? 'store-item--active' : ''} ${item.locked ? 'store-item--locked' : ''}`}
       style={{ '--rarity': color }}
       aria-pressed={active}
-      aria-label={`${item.name}, ${item.rarity.toLowerCase()}${item.equipped ? ', equipped' : item.owned ? ', owned' : item.locked ? `, requires level ${item.minLevel}` : `, ${item.price} coins`}`}
+      aria-label={`${item.name}, ${item.rarity.toLowerCase()}${itemBadge(item) ? `, ${itemBadge(item).toLowerCase()}` : ''}${item.equipped ? ', equipped' : item.owned ? ', owned' : item.locked ? `, requires level ${item.minLevel}` : `, ${item.price} coins`}`}
       data-testid={`item-${item.key}`}
       onClick={() => onPick(item)}
     >
+      {itemBadge(item) && <span className={`store-item__new store-item__new--${itemBadge(item).toLowerCase()}`} data-testid={`${itemBadge(item) === 'NEW' ? 'new' : 'badge'}-${item.key}`}>{itemBadge(item)}</span>}
       <span className="store-item__art"><Swatch item={item} /></span>
       <span className="store-item__name">{item.name}</span>
       <span className="store-item__meta">

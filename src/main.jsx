@@ -15,6 +15,7 @@ import './styles/table.scss';
 import './styles/rewards.scss';
 import './styles/variants.scss';
 import './styles/design.scss';
+import './styles/themefx.scss';
 import './styles/gamechrome.scss';
 import './styles/home.scss';
 import './styles/neon.scss';

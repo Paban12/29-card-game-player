@@ -13,7 +13,7 @@ import { buyItem, clearPurchase, equipItem, fetchStore, selectStore } from '../f
 import { fetchWallet, selectBalance } from '../features/wallet/walletSlice';
 import { openDailyModal } from '../features/rewards/rewardsSlice';
 import { selectThemeList } from '../features/themes/themesSlice';
-import { RARITY_COLOR } from '../utils/cosmetics';
+import { RARITY_COLOR, NEW_KEYS } from '../utils/cosmetics';
 
 const RARITY_TABS = ['ALL', 'COMMON', 'RARE', 'EPIC', 'LEGENDARY'];
 
@@ -28,10 +28,16 @@ export default function Store() {
   const [pickedKey, setPickedKey] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [revealKey, setRevealKey] = useState(null);
+  const [newestFirst, setNewestFirst] = useState(false);
 
   useEffect(() => { dispatch(fetchStore()); dispatch(fetchWallet()); }, [dispatch]);
 
-  const list = useMemo(() => items.filter((i) => i.type === tab && (rarity === 'ALL' || i.rarity === rarity)), [items, tab, rarity]);
+  const list = useMemo(() => {
+    const l = items.filter((i) => i.type === tab && (rarity === 'ALL' || i.rarity === rarity));
+    if (!newestFirst) return l;
+    const age = (i) => NEW_KEYS.indexOf(i.key); // later in NEW_KEYS = newer; items outside it keep their order after the new ones
+    return [...l].sort((a, b) => (age(b) >= 0) - (age(a) >= 0) || age(b) - age(a));
+  }, [items, tab, rarity, newestFirst]);
   const picked = useMemo(() => items.find((i) => i.key === pickedKey && i.type === tab) || null, [items, pickedKey, tab]);
   const revealed = items.find((i) => i.key === revealKey) || null;
   useBodyLock(!!revealed);
@@ -78,6 +84,8 @@ export default function Store() {
         ))}
       </div>
 
+      <label className="store-sort"><input type="checkbox" checked={newestFirst} onChange={(e) => setNewestFirst(e.target.checked)} data-testid="sort-newest" /> Newest first</label>
+
       {error && <div className="error-text" role="alert">{error}</div>}
       <StateBox loading={loading && !loaded} empty={loaded && !list.length} emptyText="Nothing in this category yet">
         <StorePreview item={picked} selected={selected} themeList={themeList} />
@@ -103,7 +111,7 @@ export default function Store() {
 
       <PurchaseConfirmModal
         open={confirm && !!picked}
-        item={picked && { name: picked.name, price: picked.price, rarity: picked.rarity, kind: TABS.find((x) => x.type === picked.type)?.label, preview: <Swatch item={picked} /> }}
+        item={picked && { name: picked.name, price: picked.price, rarity: picked.rarity, kind: TABS.find((x) => x.type === picked.type)?.label, preview: <Swatch item={picked} wide /> }}
         balance={coins}
         busy={busy === picked?.key}
         error={confirm ? error : null}

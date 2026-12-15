@@ -1,0 +1,73 @@
+// Table theme collection 2: room background, felt graphics, ambient light and rim glow per theme.
+// All art is inline SVG / gradients (no image files). Layers stay faint (alpha <= 0.35) so seats, avatars and text stay readable.
+// Legendary themes animate softly, only when html[data-anim='on'] and never under prefers-reduced-motion.
+// '%23' is an encoded '#' inside the data URIs.
+
+@function svg($body, $w: 120, $h: 120) {
+  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{$w} #{$h}'>#{$body}</svg>");
+}
+$base-room: radial-gradient(ellipse at 50% 35%, var(--felt-base, #0e6b46) 0%, var(--felt-mid, #063a26) 62%, var(--felt-edge, #021a11) 100%);
+
+@mixin theme-fx($key, $accent, $room: null, $felt: null, $size: 120px, $ambient: null) {
+  [data-table-theme='#{$key}'] .game, .game[data-table-theme='#{$key}'] {
+    @if $room { background: $room, $base-room; } @else { background: $base-room; }
+  }
+  [data-table-theme='#{$key}'] .table__texture {
+    @if $felt { background-image: $felt; background-size: $size $size; background-repeat: repeat; mix-blend-mode: normal; opacity: 0.9; --fx-size: #{$size}; }
+  }
+  .theme-swatch[data-fx='#{$key}'] { @if $felt { background: $felt, var(--sw-felt); background-size: #{$size * 0.5} #{$size * 0.5}, 100% 100%; } box-shadow: 0 0 12px color-mix(in srgb, #{$accent} 50%, transparent); }
+  [data-table-theme='#{$key}'] .table__ambient {
+    @if $ambient { background: $ambient; }
+  }
+  [data-table-theme='#{$key}'] .table__rim { box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 24px color-mix(in srgb, #{$accent} 42%, transparent), inset 0 2px 3px rgba(255, 255, 255, 0.18); }
+}
+
+// ---- common, rare
+@include theme-fx('midnight-blue', #93c5fd,
+  $room: radial-gradient(circle at 20% 15%, rgba(147, 197, 253, 0.16), transparent 40%),
+  $felt: svg("<g fill='%2393c5fd'><circle cx='14' cy='22' r='1.4' fill-opacity='.5'/><circle cx='72' cy='12' r='1' fill-opacity='.4'/><circle cx='98' cy='64' r='1.6' fill-opacity='.45'/><circle cx='34' cy='88' r='1' fill-opacity='.4'/><circle cx='64' cy='104' r='1.4' fill-opacity='.35'/></g>"));
+@include theme-fx('casino-royale', #f5c542,
+  $room: linear-gradient(180deg, rgba(127, 29, 29, 0.28), transparent 30%, transparent 70%, rgba(127, 29, 29, 0.28)),
+  $felt: svg("<g fill='%23f5c542' fill-opacity='.2' font-family='serif' font-size='26'><text x='8' y='34'>&%239824;</text><text x='70' y='34'>&%239829;</text><text x='38' y='96'>&%239830;</text><text x='92' y='100'>&%239827;</text></g>"));
+@include theme-fx('sakura-garden', #fbcfe8,
+  $room: radial-gradient(circle at 80% 10%, rgba(251, 207, 232, 0.2), transparent 45%),
+  $felt: svg("<g fill='%23fbcfe8' fill-opacity='.4'><ellipse cx='20' cy='24' rx='6' ry='3' transform='rotate(30 20 24)'/><ellipse cx='84' cy='40' rx='6' ry='3' transform='rotate(-25 84 40)'/><ellipse cx='50' cy='84' rx='6' ry='3' transform='rotate(50 50 84)'/><ellipse cx='104' cy='104' rx='5' ry='2.5' transform='rotate(10 104 104)'/></g>"));
+
+// ---- epic
+@include theme-fx('arctic-ice', #7dd3fc,
+  $room: linear-gradient(180deg, rgba(125, 211, 252, 0.18), transparent 45%),
+  $felt: svg("<g fill='%23bae6fd'><circle cx='16' cy='18' r='1.8' fill-opacity='.55'/><circle cx='64' cy='46' r='1.2' fill-opacity='.5'/><circle cx='100' cy='20' r='1.6' fill-opacity='.5'/><circle cx='40' cy='90' r='1.6' fill-opacity='.5'/><circle cx='92' cy='96' r='1.2' fill-opacity='.45'/></g><path d='M60 70l8 8-8 8-8-8z' fill='none' stroke='%237dd3fc' stroke-opacity='.3'/>"),
+  $ambient: radial-gradient(ellipse at 50% 18%, rgba(125, 211, 252, 0.3), transparent 58%));
+@include theme-fx('neon-city', #22d3ee,
+  $room: svg("<path d='M0 90V60h10V44h12v20h8V50h14v40h10V56h12v34h8V38h12v52h10V62h14v28h10V48h10v42h8V66h12v24z' fill='%23140a35' stroke='%2322d3ee' stroke-opacity='.55'/><g fill='%23f472b6' fill-opacity='.7'><rect x='15' y='52' width='2' height='2'/><rect x='56' y='50' width='2' height='2'/><rect x='94' y='46' width='2' height='2'/><rect x='72' y='64' width='2' height='2'/></g>", 120, 90) repeat-x bottom #{'/'} 120px 90px,
+  $felt: svg("<g stroke='%23f472b6' stroke-opacity='.22' stroke-width='1'><path d='M0 30h120M0 60h120M0 90h120'/></g><g stroke='%2322d3ee' stroke-opacity='.22'><path d='M30 0v120M60 0v120M90 0v120'/></g>"),
+  $ambient: radial-gradient(ellipse at 50% 20%, rgba(34, 211, 238, 0.28), transparent 55%));
+
+// ---- legendary (gold light, never white)
+@include theme-fx('ruby-palace', #fcd34d,
+  $room: repeating-conic-gradient(from 0deg at 50% -10%, rgba(252, 211, 77, 0.14) 0 6deg, transparent 6deg 18deg),
+  $felt: svg("<path d='M60 6L114 60 60 114 6 60Z' fill='none' stroke='%23fcd34d' stroke-opacity='.3'/><path d='M60 30L90 60 60 90 30 60Z' fill='none' stroke='%23fcd34d' stroke-opacity='.22'/><circle cx='60' cy='60' r='2.4' fill='%23fcd34d' fill-opacity='.45'/>"),
+  $ambient: repeating-conic-gradient(from 0deg at 50% -8%, rgba(252, 211, 77, 0.2) 0 5deg, transparent 5deg 14deg));
+@include theme-fx('desert-gold', #fde047,
+  $room: linear-gradient(0deg, rgba(253, 224, 71, 0.14), transparent 40%),
+  $felt: svg("<path d='M0 34q30-16 60 0t60 0M0 84q30-16 60 0t60 0' fill='none' stroke='%23fde047' stroke-opacity='.28' stroke-width='1.6'/><g fill='%23fde047' fill-opacity='.5'><circle cx='20' cy='60' r='1'/><circle cx='74' cy='54' r='1.2'/><circle cx='100' cy='108' r='1'/><circle cx='44' cy='110' r='1.2'/></g>"),
+  $ambient: radial-gradient(ellipse at 50% 18%, rgba(253, 224, 71, 0.3), transparent 58%));
+@include theme-fx('volcano', #fb923c,
+  $room: radial-gradient(ellipse at 50% 110%, rgba(251, 146, 60, 0.4), transparent 55%),
+  $felt: svg("<g fill='%23fb923c'><circle cx='18' cy='100' r='1.8' fill-opacity='.7'/><circle cx='52' cy='70' r='1.2' fill-opacity='.6'/><circle cx='86' cy='96' r='2' fill-opacity='.7'/><circle cx='100' cy='36' r='1.2' fill-opacity='.5'/><circle cx='34' cy='28' r='1.4' fill-opacity='.55'/></g><path d='M0 108l20-10 14 8 22-12 18 10 24-8 22 8' fill='none' stroke='%23fb923c' stroke-opacity='.3'/>"),
+  $ambient: radial-gradient(ellipse at 50% 90%, rgba(251, 146, 60, 0.32), transparent 58%));
+
+// ---- soft motion: only legendary themes (plus drifting snow and petals), only while animations are on
+@keyframes fxFall { to { background-position: 0 var(--fx-size, 120px); } }
+@keyframes fxRise { to { background-position: 0 calc(var(--fx-size, 120px) * -1); } }
+@keyframes fxDrift { to { background-position: var(--fx-size, 120px) 0; } }
+@keyframes fxPulse { from { opacity: 0.65; } to { opacity: 1; } }
+html[data-anim='on'] {
+  [data-table-theme='arctic-ice'] .table__texture, [data-table-theme='sakura-garden'] .table__texture { animation: fxFall 40s linear infinite; }
+  [data-table-theme='volcano'] .table__texture { animation: fxRise 30s linear infinite; }
+  [data-table-theme='desert-gold'] .table__texture { animation: fxDrift 60s linear infinite; }
+  [data-table-theme='ruby-palace'] .table__ambient, [data-table-theme='desert-gold'] .table__ambient, [data-table-theme='volcano'] .table__ambient { animation: fxPulse 6s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-table-theme] .table__texture, [data-table-theme] .table__ambient { animation: none !important; }
+}

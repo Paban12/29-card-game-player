@@ -236,7 +236,7 @@ html[data-anim='on'] .store-item--legendary { animation: legendary 2.8s ease-in-
   &--owned { color: #7ee2b8; } &--free { color: var(--c-muted); }
 }
 .suit-swatch { display: inline-grid; grid-template-columns: repeat(2, 1fr); gap: 2px 8px; font-size: 1.6rem; line-height: 1; background: #f8fafc; padding: 6px 10px; border-radius: 8px; i { font-style: normal; } }
-.theme-swatch { display: block; width: 74px; height: 52px; border-radius: 50% / 40%; border: 3px solid; box-shadow: var(--elev-1); }
+.theme-swatch { display: block; width: 74px; height: 52px; border-radius: 50% / 40%; border: 3px solid; box-shadow: var(--elev-1); background: var(--sw-felt, #0b5a3a); }
 .store-poor { display: flex; flex-direction: column; gap: 8px; }
 .reveal { position: relative; overflow: hidden; border-color: var(--rarity, var(--c-gold)); box-shadow: 0 0 40px color-mix(in srgb, var(--rarity, #e5b94a) 55%, transparent);
   &__item { position: relative; width: 130px; margin: 8px auto 12px; overflow: hidden; border-radius: var(--r-md); .store-item { animation: revealPop 0.7s var(--ease-spring) both; } }
@@ -405,3 +405,106 @@ html[data-anim='on'] .pcard.pcard--back[data-rarity='legendary'], html[data-anim
 .pm--epic { border-color: #c084fc !important; box-shadow: 0 0 28px rgba(192, 132, 252, 0.55), 0 12px 30px rgba(0, 0, 0, 0.6) !important; }
 .pm--legendary { border-color: #fbbf24 !important; box-shadow: 0 0 30px rgba(251, 191, 36, 0.65), 0 12px 30px rgba(0, 0, 0, 0.6) !important; }
 .pm__name .rarity { margin-left: 8px; }
+
+// ================================================================ collection 2: court-art faces, back shimmer, NEW badge
+.pcard__court { display: none; position: absolute; left: 20%; top: 17%; width: 60%; height: 62%; pointer-events: none; z-index: 1; overflow: visible;
+  .court-gold { fill: var(--court-a, currentColor); }
+  .court-body { fill-opacity: 0.78; }
+  .court-line { fill: none; }
+}
+// every new face shows the court art on J, Q, K and A; the centre pip shrinks to a small suit mark under the art
+@mixin courts($gold) {
+  --court-a: #{$gold};
+  &[data-rank='J'] .pcard__court, &[data-rank='Q'] .pcard__court, &[data-rank='K'] .pcard__court, &[data-rank='A'] .pcard__court { display: block; }
+  &[data-rank='J'] .pcard__center, &[data-rank='Q'] .pcard__center, &[data-rank='K'] .pcard__center { inset: auto 0 5% 0; height: 1.3rem; font-size: 1rem; z-index: 1; }
+}
+@mixin light-suits {
+  &[data-suit='H'] { color: var(--suit-h-lt, #ff9a8a); }
+  &[data-suit='D'] { color: var(--suit-d-lt, #ff9a8a); }
+  &[data-suit='C'] { color: var(--suit-c-lt, #f5f5f4); }
+  &[data-suit='S'] { color: var(--suit-s-lt, #f5f5f4); }
+}
+@mixin deep-clubs { &[data-suit='C'] { color: var(--suit-c-dk, #151515); } }
+@mixin gold-sweep { position: relative; overflow: hidden;
+  &::before { content: ''; position: absolute; inset: -20% -60%; background: linear-gradient(100deg, transparent 40%, rgba(245, 197, 66, 0.5) 50%, transparent 60%); transform: translateX(-60%); pointer-events: none; }
+  .pcard__corner, .pcard__center { position: absolute; z-index: 1; }
+}
+@include face('parchment') {
+  @include deep-clubs; @include courts(#b08a4a);
+  background: radial-gradient(circle at 50% 40%, #f8edd0, #e9d6a6); border: 2px solid #8a6a3a; box-shadow: inset 0 0 14px rgba(120, 80, 20, 0.35), 0 3px 8px rgba(0, 0, 0, 0.5); font-family: Georgia, 'Times New Roman', serif;
+}
+@include face('cyber') {
+  @include courts(#22d3ee); @include light-suits;
+  background: linear-gradient(160deg, #0f1630, #0a0f1f 60%, #140a2b); border: 1px solid #22d3ee; box-shadow: 0 0 10px rgba(34, 211, 238, 0.5), inset 0 0 0 1px rgba(244, 114, 182, 0.35);
+  .pcard__corner, .pcard__center { text-shadow: 0 0 6px currentColor; }
+}
+@include face('emerald') {
+  @include deep-clubs; @include courts(#d4a017);
+  background: linear-gradient(145deg, #f4fffa, #d1fae5); border: 2px solid #047857; box-shadow: inset 0 0 0 2px #ecfdf5, inset 0 0 0 3px #c9a227, 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(192, 132, 252, 0.45);
+}
+@include face('ruby') {
+  @include deep-clubs; @include courts(#d4a017);
+  background: linear-gradient(145deg, #fff7f8, #ffe1e6); border: 2px solid #be123c; box-shadow: inset 0 0 0 2px #fff1f2, inset 0 0 0 3px #c9a227, 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(192, 132, 252, 0.45);
+}
+@include face('obsidian') {
+  @include courts(#f5c542); @include light-suits; @include gold-sweep;
+  background: radial-gradient(circle at 50% 30%, #1b1813, #070605); border: 2px solid #e8b53a; box-shadow: inset 0 0 0 2px #070605, inset 0 0 0 3px #b8860b, 0 3px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(251, 191, 36, 0.65);
+}
+@include face('dragoncourt') {
+  @include courts(#f5c542); @include light-suits; @include gold-sweep;
+  background: radial-gradient(circle at 50% 30%, #3a0c0c, #140404); border: 2px solid #e8b53a; box-shadow: inset 0 0 0 2px #140404, inset 0 0 0 3px #b8860b, 0 3px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(251, 191, 36, 0.65);
+}
+html[data-anim='on'] .pcard[data-face='obsidian']::before, html[data-anim='on'] .pcard[data-face='dragoncourt']::before,
+html[data-anim='on'][data-card-face='obsidian'] .pcard:not([data-face]):not(.pcard--back)::before, html[data-anim='on'][data-card-face='dragoncourt'] .pcard:not([data-face]):not(.pcard--back)::before { animation: goldSweep 3.8s ease-in-out infinite; }
+
+// back rarity glow for rare, and a slow gold shimmer across legendary backs (::after already draws the "29")
+.pcard.pcard--back[data-rarity='rare'], html[data-back-rarity='rare'] .pcard--back:not([data-back]) { box-shadow: 0 0 0 1px #38bdf8, 0 0 9px rgba(56, 189, 248, 0.6), 0 3px 8px rgba(0, 0, 0, 0.5); }
+html[data-anim='on'] .pcard.pcard--back[data-rarity='legendary'], html[data-anim='on'][data-back-rarity='legendary'] .pcard--back:not([data-back]) { overflow: hidden; }
+html[data-anim='on'] .pcard.pcard--back[data-rarity='legendary']::before, html[data-anim='on'][data-back-rarity='legendary'] .pcard--back:not([data-back])::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(105deg, transparent 38%, rgba(245, 197, 66, 0.42) 50%, transparent 62%); background-size: 260% 100%; background-position: 120% 0; animation: backShimmer 5s ease-in-out infinite;
+}
+@keyframes backShimmer { 0%, 30% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+@media (prefers-reduced-motion: reduce) { .pcard--back::before, .pcard[data-face]::before { animation: none !important; } }
+
+.store-item { position: relative; }
+.store-item__new { position: absolute; top: 4px; left: 4px; z-index: 2; padding: 1px 7px; border-radius: var(--r-pill, 999px); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.08em; color: #2a1a02; background: linear-gradient(135deg, #b8860b, #fcd34d 50%, #b8860b); box-shadow: 0 0 8px rgba(245, 197, 66, 0.6); }
+.store-sort { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 0.82rem; color: var(--c-muted, #9ca3af); input { accent-color: #e5b94a; } }
+
+// ================================================================ collection 3: illustrated faces (artwork supplied by the user, PNG in public/store/faces)
+// Rank and suit stay drawn in text (corner index on a small plate, suit colours from the equipped scheme); the PNG is only the centre picture.
+// The 7-10 pictures and the J/Q/K portraits are the same for every suit. The ace picture of the gold and neon sets is a spade, so it shows on spades only.
+.pcard__art { display: none; position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; z-index: 1; pointer-events: none; background: center / 100% 100% no-repeat; border-radius: 3px; }
+@mixin art-face($set, $ace-spade-only, $plate) {
+  @each $r in 7, 8, 9, 10, J, Q, K, A {
+    &[data-rank='#{$r}'] .pcard__art { display: block; background-image: url('/store/faces/#{$set}-#{$r}.png'); }
+    &[data-rank='#{$r}'] .pcard__center { display: none; }
+  }
+  @if $ace-spade-only {
+    &[data-rank='A']:not([data-suit='S']) .pcard__art { display: none; }
+    &[data-rank='A']:not([data-suit='S']) .pcard__center { display: block; position: absolute; inset: 0; z-index: 1; font-size: 2.6rem; display: flex; align-items: center; justify-content: center; }
+  }
+  .pcard__corner { position: absolute; z-index: 2; background: $plate; border-radius: 4px; padding: 0 2px; line-height: 1; font-weight: 800; }
+}
+@include face('castle') {
+  @include deep-clubs; @include art-face('royal-castle', true, rgba(255, 248, 230, 0.92));
+  background: linear-gradient(145deg, #fffaf0, #f1deb0); border: 2px solid #c9962a; box-shadow: inset 0 0 0 2px #fff7dc, inset 0 0 0 3px #d4a017, 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(251, 191, 36, 0.5);
+}
+@include face('cybercourt') {
+  @include light-suits; @include art-face('neon-cyber-court', true, rgba(8, 10, 30, 0.85));
+  background: linear-gradient(160deg, #120a2e, #070a1c 60%, #0a1230); border: 2px solid #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.65), inset 0 0 0 1px rgba(34, 211, 238, 0.5);
+}
+@include face('sakura') {
+  @include deep-clubs; @include art-face('samurai-sakura', false, rgba(255, 246, 239, 0.92));
+  background: linear-gradient(145deg, #fffaf5, #f8e3d6); border: 2px solid #c0392b; box-shadow: inset 0 0 0 2px #fff6ef, inset 0 0 0 3px #e8b4a8, 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+@include face('oceank') {
+  @include light-suits; @include art-face('ocean-kingdom', false, rgba(5, 30, 50, 0.85));
+  background: linear-gradient(160deg, #0b4a6e, #062a44 70%); border: 2px solid #e8b53a; box-shadow: inset 0 0 0 2px #062a44, inset 0 0 0 3px #b8860b, 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+// store tiles for artwork items: hero card, 8-card strip and the table picture
+.art-hero { display: block; width: 52px; height: 73px; object-fit: cover; border-radius: 6px; box-shadow: var(--elev-1); }
+.art-strip { display: block; width: 100%; max-width: 280px; height: auto; border-radius: 6px; }
+.theme-art { display: block; width: 92px; height: 47px; object-fit: cover; border-radius: 50% / 40%; box-shadow: var(--elev-1); }
+.store-item__new--hot { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; }
+.store-item__new--popular { background: linear-gradient(135deg, #f59e0b, #fde047); }
