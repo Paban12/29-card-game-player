@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import PlayingCard from './PlayingCard';
-import { fanAngles } from '../../utils/fan';
+import { handLayout, HAND_PAD } from '../../utils/handLayout';
 
 /** How far (px) a card must be pulled up to play it. */
 export const SWIPE_PLAY_PX = 60;
@@ -15,6 +15,25 @@ export default function PlayerHand({ cards = [], legalCards = [], myTurn = false
   const [drag, setDrag] = useState(null); // { card, dy }
   const start = useRef(null); // { card, x, y, id, moved }
   const justDragged = useRef(false);
+  const root = useRef(null);
+  const [box, setBox] = useState({ w: typeof window !== 'undefined' ? window.innerWidth : 360, cardW: 52, cardH: 76 });
+
+  // measure the hand width and card size, and re-fit on resize / rotation
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = root.current;
+      const cs = typeof document !== 'undefined' ? getComputedStyle(document.documentElement) : null;
+      const cardW = parseFloat(cs?.getPropertyValue('--card-w')) || 52;
+      const cardH = parseFloat(cs?.getPropertyValue('--card-h')) || 76;
+      const w = (el && el.clientWidth) || (typeof window !== 'undefined' ? window.innerWidth : 360);
+      setBox((b) => (b.w === w && b.cardW === cardW && b.cardH === cardH ? b : { w, cardW, cardH }));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const ro = typeof ResizeObserver !== 'undefined' && root.current ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(root.current);
+    return () => { window.removeEventListener('resize', measure); if (ro) ro.disconnect(); };
+  }, [cards.length]);
 
   const playable = (card) => !paused && canPlay && myTurn && !(restrict && !legalCards.includes(card));
 
@@ -56,10 +75,12 @@ export default function PlayerHand({ cards = [], legalCards = [], myTurn = false
 
   if (!cards.length) return <div className="hand muted">No cards yet</div>;
   const n = cards.length;
-  const angles = fanAngles(n, { step: 4.5, max: 40 });
+  const { angles, overlap } = handLayout(n, box.w, { cardW: box.cardW, cardH: box.cardH });
   const canSwipe = myTurn && canPlay && !paused;
   return (
     <div
+      ref={root}
+      style={{ '--card-overlap': `${overlap}px`, paddingLeft: HAND_PAD, paddingRight: HAND_PAD }}
       className={`hand ${canSwipe ? 'hand--turn' : ''} ${paused ? 'hand--paused' : ''}`}
       data-testid="player-hand"
       data-paused={paused ? 'true' : 'false'}
@@ -79,7 +100,7 @@ export default function PlayerHand({ cards = [], legalCards = [], myTurn = false
             key={c}
             data-testid={`hand-slot-${c}`}
             className={`hand__slot ${selected === c ? 'hand__slot--sel' : ''} ${legal ? 'hand__slot--legal' : ''} ${dragging ? 'hand__slot--drag' : ''} ${ready ? 'hand__slot--ready' : ''}`}
-            style={{ '--rot': `${angles[i]}deg`, '--dy': `${Math.round(off * off * 1.1)}px`, '--i': i, '--drag': dragging ? `${drag.dy}px` : '0px' }}
+            style={{ '--rot': `${angles[i]}deg`, '--dy': `${Math.round(off * off * 0.9)}px`, '--i': i, '--drag': dragging ? `${drag.dy}px` : '0px' }}
             onPointerDown={onDown(c)}
             onPointerMove={onMove}
             onPointerUp={onUp}

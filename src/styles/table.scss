@@ -235,3 +235,12 @@ html[data-anim='on'] .hand__hint { animation: hintNudge 1.6s ease-in-out infinit
 
 // Spin modal header: keep the countdown clear of the close button.
 .nx-modal .nx-panel__head { padding-right: 46px; flex-wrap: wrap; row-gap: 2px; small { white-space: nowrap; } }
+
+// ---- hand fit: JS sets --card-overlap from the viewport width so 1-8 cards always fit, evenly overlapped
+.hand { overflow: visible; justify-content: center; scroll-snap-type: none; }
+.hand .hand__slot { transition: transform 0.35s cubic-bezier(0.22, 0.9, 0.3, 1), margin-left 0.3s ease; min-height: 44px; }
+.hand .hand__slot:first-child { margin-left: 0; }
+.hand .hand__slot .pcard { margin-left: 0; }
+.hand .hand__slot--sel { z-index: 6; }
+// dimmed cards stay readable: only a light dim, no grey-out
+.hand .hand__slot .pcard--disabled { opacity: 1; filter: brightness(0.82) saturate(0.85); }

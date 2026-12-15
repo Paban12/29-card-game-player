@@ -5,6 +5,7 @@ import PlayerSeat from '../components/game/PlayerSeat';
 import PlayerHand from '../components/game/PlayerHand';
 import TrumpSelectPopup from '../components/game/TrumpSelectPopup';
 import { fanAngles } from '../utils/fan';
+import { handLayout } from '../utils/handLayout';
 import { suitSummary } from '../utils/cards';
 import { toastContainerProps, ToastIcon } from '../utils/toastConfig';
 
@@ -37,10 +38,10 @@ describe('curved opponent card fan', () => {
     rerender(<PlayerSeat player={player(2)} position="top" />);
     expect(screen.getAllByTestId('back-fan-card')).toHaveLength(2);
   });
-  it('my hand uses the same angle helper', () => {
+  it('my hand uses the shared hand layout angles', () => {
     render(<PlayerHand cards={['JH', '9H', 'AS']} />);
     const slots = screen.getByTestId('player-hand').querySelectorAll('.hand__slot');
-    expect(slots[0].style.getPropertyValue('--rot')).toBe(`${fanAngles(3, { step: 4.5, max: 40 })[0]}deg`);
+    expect(slots[0].style.getPropertyValue('--rot')).toBe(`${handLayout(3, window.innerWidth).angles[0]}deg`);
   });
 });
 

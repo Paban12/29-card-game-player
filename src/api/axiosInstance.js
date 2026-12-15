@@ -8,11 +8,13 @@ const axiosInstance = axios.create({ baseURL: API_URL, timeout: 15000 });
 let errorHandler = null;
 let logoutHandler = null;
 let tokensHandler = null;
-/** Allows the app to register central error, forced-logout and token-refreshed callbacks without import cycles. */
-export function configureApi({ onError, onLogout, onTokens } = {}) {
+let maintenanceHandler = null;
+/** Allows the app to register central error, forced-logout, token-refreshed and maintenance callbacks without import cycles. */
+export function configureApi({ onError, onLogout, onTokens, onMaintenance } = {}) {
   errorHandler = onError || null;
   logoutHandler = onLogout || null;
   tokensHandler = onTokens || null;
+  maintenanceHandler = onMaintenance || null;
 }
 
 export const SESSION_EXPIRED_MESSAGE = 'Your session expired. Please log in again.';
@@ -82,6 +84,12 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const original = error.config || {};
     const status = error.response?.status;
+    if (status === 503 && error.response?.data?.code === 'MAINTENANCE') {
+      const d = error.response.data;
+      if (maintenanceHandler) maintenanceHandler({ message: d.message, endsAt: d.endsAt });
+      error.normalized = { status: 503, message: d.message || 'Under maintenance', code: 'MAINTENANCE', errors: [] };
+      return Promise.reject(error); // no error toast: the maintenance screen explains it
+    }
     const isAuthCall = /\/auth\/(login|register|refresh|otp|forgot|reset)/.test(original.url || '');
     if (status === 401 && !original._retry && !isAuthCall && getTokens().refreshToken) {
       original._retry = true;

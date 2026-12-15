@@ -1,0 +1,29 @@
+// Red / black race meter in the table top bar, event-hold banner, red/black counts.
+.round-meter { display: inline-flex; flex-direction: column; gap: 2px; min-width: 0; flex-shrink: 1;
+  &__row { display: inline-flex; align-items: center; gap: 4px; opacity: 0.85; &.is-mine { opacity: 1; } }
+  &__team { font-size: 0.62rem; width: 10px; color: #f7d77a; }
+  &__track { display: inline-flex; gap: 1px; padding: 0 1px; border-radius: 3px; background: rgba(0, 0, 0, 0.35);
+    // centre mark between the black half and the red half
+    i:nth-child(6n) { margin-right: 0; } }
+  &__cell { width: 5px; height: 6px; border-radius: 1px; background: rgba(255, 255, 255, 0.14);
+    &--red.is-on { background: #e5484d; box-shadow: 0 0 4px rgba(229, 72, 77, 0.8); }
+    &--black.is-on { background: #1c1c1c; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55); }
+    &--red:first-child { margin-left: 3px; } }
+  &__net { font-size: 0.62rem; min-width: 18px; text-align: right; &.is-red { color: #ff8d90; } &.is-black { color: #e9e9e9; } }
+  &__goal { font-size: 0.58rem; color: #f7d77a; letter-spacing: 0.04em; text-transform: uppercase; }
+}
+.rb-red { color: #ff6b70; font-weight: 700; }
+.rb-black { color: #d0d0d0; font-weight: 700; }
+.gr-team__rb { display: block; font-size: 0.68rem; margin-top: 2px; }
+.round-result__win { font-weight: 700; color: #f7d77a; text-align: center; margin: 8px 0; }
+.round-result__goal { text-align: center; font-size: 0.8rem; color: #8fa89b; margin: 8px 0; }
+
+// Announcement for the whole server pause (bid won, double / redouble, trump pair). Also blocks taps.
+.hold-shield { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.25); pointer-events: auto; }
+.hold-banner { position: relative; overflow: hidden; min-width: 220px; max-width: 86vw; padding: 14px 22px 18px; border-radius: 14px; text-align: center;
+  background: linear-gradient(180deg, #1a3a2b, #0d2219); border: 1px solid rgba(247, 215, 122, 0.7); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  display: flex; flex-direction: column; gap: 4px;
+  &__title { color: #f7d77a; font-size: 1.15rem; letter-spacing: 0.04em; }
+  &__text { color: #eaf3ee; font-size: 0.95rem; }
+  &__bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: linear-gradient(90deg, #b88420, #f7d77a); transform-origin: left; animation: holdDrain linear forwards; } }
+@keyframes holdDrain { from { transform: scaleX(1); } to { transform: scaleX(0); } }

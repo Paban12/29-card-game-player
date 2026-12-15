@@ -96,7 +96,7 @@ describe('home sections', () => {
 describe('info pages and wheel', () => {
   it('rules mention rounds, double and joker variants', () => {
     renderWithProviders(<Rules />);
-    expect(screen.getByText(/6 rounds/)).toBeInTheDocument();
+    expect(screen.getByText(/first team to reach \+6/)).toBeInTheDocument();
     expect(screen.getByText('Double and redouble')).toBeInTheDocument();
     expect(screen.getByText('Joker variant')).toBeInTheDocument();
   });

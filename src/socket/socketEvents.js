@@ -28,6 +28,7 @@ import { missionProgress } from '../features/missions/missionsSlice';
 import { achievementUnlocked } from '../features/achievements/achievementsSlice';
 import { levelUp, xpUpdated } from '../features/level/levelSlice';
 import { variantEventReceived } from '../features/rules/rulesSlice';
+import { maintenanceEnded, maintenanceStarted } from '../features/maintenance/maintenanceSlice';
 
 const GAME_EVENTS = [
   'roundStarted',
@@ -63,6 +64,8 @@ const ROOM_EVENTS = ['roomCreated', 'playerJoined', 'playerLeft', 'roomUpdated',
 export const SERVER_EVENTS = [
   'authenticated',
   'authenticationFailed',
+  'maintenance:started',
+  'maintenance:ended',
   'reconnectState',
   ...ROOM_EVENTS,
   'robotJoined',
@@ -128,9 +131,15 @@ export function buildHandlers(dispatch, getState) {
     dispatch(socketAuthenticated());
   };
   h.authenticationFailed = (p) => {
+    if (p?.code === 'MAINTENANCE') {
+      dispatch(maintenanceStarted({ message: p.message, endsAt: p.endsAt }));
+      return; // not a token problem: do not refresh or log out
+    }
     dispatch(socketError(p?.message || 'Authentication failed'));
     recoverSocketAuth();
   };
+  h['maintenance:started'] = (p) => dispatch(maintenanceStarted({ message: p?.message, endsAt: p?.endsAt }));
+  h['maintenance:ended'] = () => dispatch(maintenanceEnded());
   h.reconnectState = (p) => {
     dispatch(gameStateReceived(p?.state || p?.game || p));
     const room = p?.room;

@@ -14,7 +14,7 @@ const RULES = [
   ['Playing tricks', 'You must follow the led suit if you can. The highest trump wins the trick, otherwise the highest card of the led suit. The winner leads next.'],
   ['Double and redouble', 'After the bid, the opposing team may double the stakes. The bidding team may then redouble. Each step doubles the game points won or lost.'],
   ['Marriage', 'Holding both King and Queen of trump lets you declare a marriage and changes the bid target by 4 for your team.'],
-  ['Rounds and winning', 'A match is played over 6 rounds. The team that makes its contract wins game points; otherwise it loses them. The first team to reach the match target wins.'],
+  ['Rounds and winning', 'There is no fixed number of rounds. Each team keeps a score on a card: red when it is 0 or above, black when it is below 0. The team that makes its contract wins game points (x2 doubled, x4 redoubled); a team that fails loses them. The first team to reach +6 wins the match, and so does a team whose opponents drop to -6. The match stops at once, with no extra round.'],
   ['7th card variant', 'In the 7th card variant the 7th card played stays hidden until the trump is revealed, which adds bluffing and risk to the contract.'],
   ['Joker variant', 'In the joker variant a chosen card is promoted as a joker, taking a high rank so it can win tricks. The table shows a badge when a variant is in play.'],
 ];

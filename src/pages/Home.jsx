@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -31,7 +31,12 @@ import gameApi from '../api/gameApi';
 import LuckySpin from '../components/home/LuckySpin';
 import HeroCardFan from '../components/art/HeroCardFan';
 import RewardLaunchers from '../components/home/RewardLaunchers';
+import SectionBoundary from '../components/common/SectionBoundary';
+import { releaseStaleBodyLock } from '../utils/useBodyLock';
 import { HeroGreeting, PlayNowButton, ContinueGameCard, HomeLevelCard, DailyRewardCard, MissionsCard, StatsRing, RecentMatches, LeaderboardTeaser, TipsCarousel } from '../components/home/HomeWidgets';
+
+/** One Home section: if it throws, only this section disappears and the rest of the page still renders. */
+const Safe = ({ name, children }) => <SectionBoundary name={name} quiet>{children}</SectionBoundary>;
 
 export default function Home() {
   const dispatch = useDispatch();
@@ -54,6 +59,8 @@ export default function Home() {
   const [active, setActive] = useState(null);
 
   useEffect(() => { if (location.state?.openPrivate) setShowPrivate(true); }, [location.state]);
+  // a scroll lock left behind by a modal or a game must never freeze Home
+  useEffect(() => { releaseStaleBodyLock(); }, []);
 
   useEffect(() => {
     dispatch(fetchStats());
@@ -102,27 +109,27 @@ export default function Home() {
           level={lvl.level}
         />
         <div className="nx-hero__play">
-          <HeroCardFan />
+          <Safe name="fan"><HeroCardFan /></Safe>
           <PlayNowButton onClick={() => navigate('/rooms')} />
         </div>
       </section>
 
-      <ContinueGameCard game={active} />
+      <Safe name="continue"><ContinueGameCard game={active} /></Safe>
 
-      <HomeLevelCard />
+      <Safe name="level"><HomeLevelCard /></Safe>
 
-      <RewardLaunchers daily={daily} />
+      <Safe name="rewards"><RewardLaunchers daily={daily} /></Safe>
 
-      <MissionsCard missions={missions.daily} claimingId={missions.claimingId} />
+      <Safe name="missions"><MissionsCard missions={missions.daily} claimingId={missions.claimingId} /></Safe>
 
-      <StatsRing matches={matches} won={won} lost={lost} rate={rate} />
+      <Safe name="stats"><StatsRing matches={matches} won={won} lost={lost} rate={rate} /></Safe>
 
       <div className="nx-two">
-        <RecentMatches rows={profile.history} />
-        <LeaderboardTeaser rows={profile.leaderboard} />
+        <Safe name="recent"><RecentMatches rows={profile.history} /></Safe>
+        <Safe name="leaders"><LeaderboardTeaser rows={profile.leaderboard} /></Safe>
       </div>
 
-      <TipsCarousel />
+      <Safe name="tips"><TipsCarousel /></Safe>
 
       <div className="nx-actions">
         <button type="button" className="nx-action nx-action--green" disabled={loading} onClick={() => go(quickPlay())}>

@@ -20,8 +20,9 @@ import level from '../features/level/levelSlice';
 import rules from '../features/rules/rulesSlice';
 import store from '../features/store/storeSlice';
 import missions from '../features/missions/missionsSlice';
+import maintenance from '../features/maintenance/maintenanceSlice';
 
-const combined = combineReducers({ auth, profile, room, game, cards, bidding, trump, doubling, score, socket, chat, notification, settings, wallet, rewards, achievements, themes, level, rules, store, missions });
+const combined = combineReducers({ auth, profile, room, game, cards, bidding, trump, doubling, score, socket, chat, notification, settings, wallet, rewards, achievements, themes, level, rules, store, missions, maintenance });
 
 /** Actions after which the player has no active room/game: all table state is reset to its initial value. */
 export const TABLE_CLEARED_ACTIONS = ['game/leave/fulfilled', 'game/tableLeft'];

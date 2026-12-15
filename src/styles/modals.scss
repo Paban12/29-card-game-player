@@ -71,3 +71,12 @@ html[data-anim='on'] .pm { animation: modalIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 
 // spin modal: wheel scales with height
 .nx-modal { .nx-spin__stage { max-width: min(100%, 240px, 36dvh); } .nx-spin__wheel { max-width: none !important; height: 100% !important; } .nx-spin { padding-top: clamp(8px, 2dvh, 18px) !important; } }
 @media (max-height: 600px) { .pm__preview > * { transform: scale(1); } }
+
+// trump pick: 2x2 grid on phones (4 suit cards, 7th-card option full width below), one row of 4 when wide. Never scrolls sideways.
+.popup--trump { overflow-x: hidden !important; min-width: 0; box-sizing: border-box; }
+.popup--trump .suit-cards { display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; min-width: 0; }
+.popup--trump .suit-card { min-width: 0; min-height: clamp(62px, 10dvh, 84px); padding: 6px 4px; overflow: hidden; }
+.popup--trump .suit-card--seventh { grid-column: 1 / -1; min-height: 52px; }
+.popup--trump .suit-card__hint, .popup--trump .suit-card__hint[data-testid^='trump-hint'] { display: block; white-space: normal; overflow-wrap: anywhere; text-align: center; font-size: 0.62rem; line-height: 1.15; max-width: 100%; }
+.popup--trump .suit-card__name { max-width: 100%; }
+@media (min-width: 480px) { .popup--trump .suit-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -32,7 +32,8 @@ import SeventhCardIndicator, { SeventhCardPickPopup } from '../components/game/S
 import { VariantBadge, JokerStatusChip } from '../components/game/VariantBadge';
 import { endFlip, pickJoker, pickSeventhSlot, selectSeventhCard } from '../features/rules/rulesSlice';
 import TrumpIndicator, { ContractCenter } from '../components/game/TrumpIndicator';
-import { RoundDots } from '../components/game/RoundDots';
+import { RoundMeter } from '../components/game/RoundMeter';
+import EventBanner, { useActiveHold } from '../components/game/EventHold';
 import TrumpRevealModal from '../components/game/TrumpRevealModal';
 import DoublePanel from '../components/game/DoublePanel';
 import RoundResult from '../components/game/RoundResult';
@@ -49,7 +50,8 @@ export default function Game() {
   const { gameId } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { data: game, loading, error, trickResult, trumpReveal, presence, history, roundResult } = useSelector(selectGameState);
+  const { data: game, loading, error, trickResult, trumpReveal, presence, history, roundResult, hold } = useSelector(selectGameState);
+  const activeHold = useActiveHold(hold);
   const cards = useSelector((s) => s.cards);
   const bidding = useSelector((s) => s.bidding);
   const trump = useSelector((s) => s.trump);
@@ -93,13 +95,22 @@ export default function Game() {
     dispatch(fetchGameState(gameId));
   }, [dispatch, gameId]);
 
+  // Match over: the last round result stays up for the server hold, then the final result screen opens (also after a refresh).
+  const matchHoldUntil = activeHold?.kind === 'MATCH_RESULT' ? activeHold.until : 0;
   useEffect(() => {
-    if (game?.phase === 'GAME_COMPLETED') {
-      const t = setTimeout(() => navigate(`/result/${gameId}`, { replace: true }), 2500);
-      return () => clearTimeout(t);
-    }
-    return undefined;
-  }, [game?.phase, gameId, navigate]);
+    if (game?.phase !== 'GAME_COMPLETED') return undefined;
+    const wait = Math.max(matchHoldUntil - Date.now(), trickResult?.pauseMs ? Math.max(0, trickResult.pauseMs - (Date.now() - (trickResult.at || Date.now()))) : 0, 0);
+    const t = setTimeout(() => navigate(`/result/${gameId}`, { replace: true }), wait + 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game?.phase, gameId, navigate, matchHoldUntil]);
+
+  // The trump-reveal message stays for the whole server pause, then closes by itself.
+  useEffect(() => {
+    if (!trumpReveal || activeHold?.kind !== 'TRUMP_REVEAL') return undefined;
+    const t = setTimeout(() => dispatch(clearTrumpReveal()), Math.max(0, activeHold.until - Date.now()));
+    return () => clearTimeout(t);
+  }, [trumpReveal, activeHold, dispatch]);
 
   useEffect(() => {
     if (cards.error) toast.error(cards.error, { toastId: 'card-error' });
@@ -128,7 +139,6 @@ export default function Game() {
   const me = players.find((p) => p.seat === mySeat);
   const isDeclarer = (bidding.highestBidderSeat ?? game.contract?.seat) === mySeat;
   const round = game?.round ?? score.round;
-  const totalRounds = game?.totalRounds ?? score.totalRounds ?? 6;
   const multiplier = game?.multiplier ?? score.multiplier ?? 1;
   const canReveal = phase === 'GAME_PLAYING' && isMyTurn && trump.selected && !trump.revealed && !trump.suit;
 
@@ -138,8 +148,8 @@ export default function Game() {
         <div className="game__title" data-testid="game-header">
           {round !== undefined && round !== null && (
             <span className="gtop__round">
-              <b data-testid="header-round">Round {round}/{totalRounds}</b>
-              <RoundDots round={round} total={totalRounds} />
+              <b data-testid="header-round">Round {round}</b>
+              <RoundMeter matchScore={score.matchScore} redBlack={game.redBlack ?? score.redBlack} target={game.winTarget ?? score.winTarget} myTeam={game.myTeam} />
             </span>
           )}
           <span className="gtop__chips">
@@ -175,7 +185,6 @@ export default function Game() {
           matchScore={score.matchScore}
           myTeam={game.myTeam}
           round={round}
-          totalRounds={totalRounds}
           multiplier={multiplier}
           showRound={false}
           centre={<ContractCenter contract={score.contract ?? game.contract} multiplier={multiplier} />}
@@ -278,16 +287,25 @@ export default function Game() {
           legalCards={cards.legalCards}
           myTurn={isMyTurn}
           canPlay={phase === 'GAME_PLAYING' && !cards.playing}
-          paused={!!trickResult}
+          paused={!!trickResult || !!activeHold}
           selected={cards.selected}
           onSelect={(c) => dispatch(selectCard(c))}
           onPlay={(card) => dispatch(playCard({ gameId, card }))}
         />
       </div>
 
-      {phase !== 'GAME_COMPLETED' && !trickResult && (
-        <RoundResult result={roundResult} totalRounds={game.totalRounds ?? score.totalRounds} onDone={() => dispatch(clearRoundResult())} />
+      {(phase !== 'GAME_COMPLETED' || activeHold?.kind === 'MATCH_RESULT') && !trickResult && (
+        <RoundResult
+          result={roundResult}
+          holdUntil={activeHold && (activeHold.kind === 'ROUND_RESULT' || activeHold.kind === 'MATCH_RESULT') ? activeHold.until : null}
+          matchOver={phase === 'GAME_COMPLETED'}
+          winnerTeam={game.winnerTeam}
+          myTeam={game.myTeam}
+          winTarget={game.winTarget ?? score.winTarget}
+          onDone={() => (phase === 'GAME_COMPLETED' ? navigate(`/result/${gameId}`, { replace: true }) : dispatch(clearRoundResult()))}
+        />
       )}
+      <EventBanner hold={activeHold} players={players} myTeam={game.myTeam} pair={game.pair} />
       <TrumpRevealModal reveal={trumpReveal} players={players} onClose={() => dispatch(clearTrumpReveal())} />
       <ConfirmModal
         open={confirmLeave}

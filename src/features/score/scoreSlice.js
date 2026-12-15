@@ -8,8 +8,11 @@ const initialState = {
   contract: null,
   // cumulative game points over the whole match (can be negative)
   matchScore: { A: 0, B: 0, target: 6 },
+  // red = game points won, black = game points lost, per team; the match ends at net +winTarget (or the other team at -winTarget)
+  redBlack: { A: { red: 0, black: 0 }, B: { red: 0, black: 0 } },
+  winTarget: 6,
   round: 1,
-  totalRounds: 6,
+  totalRounds: null,
   multiplier: 1,
   roundResults: [],
   trickNumber: 0,
@@ -29,7 +32,9 @@ const scoreSlice = createSlice({
       s.contract = payload.contract || null;
       if (payload.matchScore) s.matchScore = payload.matchScore;
       if (payload.round) s.round = payload.round;
-      if (payload.totalRounds) s.totalRounds = payload.totalRounds;
+      s.totalRounds = payload.totalRounds ?? null;
+      if (payload.winTarget) s.winTarget = payload.winTarget;
+      if (payload.redBlack) s.redBlack = payload.redBlack;
       s.multiplier = payload.multiplier ?? payload.doubling?.multiplier ?? 1;
       if (Array.isArray(payload.roundResults)) s.roundResults = payload.roundResults;
       s.trickNumber = payload.trickNumber ?? s.trickNumber;
@@ -40,19 +45,22 @@ const scoreSlice = createSlice({
       if (type === 'scoreUpdated') {
         if (data.scores) s.scores = data.scores;
         if (data.matchScore) s.matchScore = { ...s.matchScore, ...data.matchScore };
+        if (data.redBlack) s.redBlack = data.redBlack;
       } else if (type === 'doubleUpdated') {
         if (data.multiplier) s.multiplier = data.multiplier;
       } else if (type === 'pairDeclared') {
         if (s.contract) s.contract = { ...s.contract, originalBid: data.originalBid, pairAdjustment: data.pairAdjustment, adjustedBid: data.adjustedBid };
       } else if (type === 'roundStarted') {
         s.round = data.round ?? data.roundNumber ?? s.round;
-        if (data.totalRounds) s.totalRounds = data.totalRounds;
+        s.totalRounds = data.totalRounds ?? null;
         s.multiplier = 1;
         s.contract = null;
         s.scores = emptyScores();
         s.trickNumber = 0;
       } else if (type === 'roundCompleted') {
         if (data.matchScore) s.matchScore = { ...s.matchScore, ...data.matchScore };
+        if (data.redBlack) s.redBlack = data.redBlack;
+        if (data.winTarget) s.winTarget = data.winTarget;
         if (data.teamPoints) {
           s.scores = { A: { ...s.scores.A, points: data.teamPoints.A }, B: { ...s.scores.B, points: data.teamPoints.B } };
         }

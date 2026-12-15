@@ -6,7 +6,7 @@ import { clearRoom } from '../features/room/roomSlice';
 import { clearChat } from '../features/chat/chatSlice';
 import { StateBox } from '../components/common/Common';
 import GameResult from '../components/game/GameResult';
-import { Confetti } from '../components/fx/Fx';
+import ResultFrame from '../components/game/ResultFrame';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHouse, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 
@@ -19,6 +19,12 @@ export default function Result() {
   useEffect(() => {
     dispatch(fetchGameResult(gameId));
   }, [dispatch, gameId]);
+  // the saved result can lag a moment behind the live event: retry a few times instead of showing an empty screen
+  useEffect(() => {
+    if (result || !error) return undefined;
+    const id = setTimeout(() => dispatch(fetchGameResult(gameId)), 1500);
+    return () => clearTimeout(id);
+  }, [result, error, gameId, dispatch]);
   const done = () => {
     dispatch(resetGame());
     dispatch(clearRoom());
@@ -26,8 +32,7 @@ export default function Result() {
   };
   const won = !!result && !result.draw && (result.myTeam || myTeam) && result.winnerTeam === (result.myTeam || myTeam);
   return (
-    <div className={`gr-page ${won ? 'gr-page--win' : ''}`} data-testid="result-page">
-      {won && <Confetti />}
+    <ResultFrame won={won}>
       <StateBox loading={loading && !result} error={!result ? error : null} empty={!loading && !result && !error} emptyText="Result not available yet" onRetry={() => dispatch(fetchGameResult(gameId))}>
         <GameResult result={result} myTeam={result?.myTeam || myTeam} />
       </StateBox>
@@ -39,6 +44,6 @@ export default function Result() {
           <FontAwesomeIcon icon={faHouse} /> Home
         </Link>
       </div>
-    </div>
+    </ResultFrame>
   );
 }

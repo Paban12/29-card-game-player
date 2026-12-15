@@ -1,5 +1,6 @@
 /** Cosmetic designs (card backs, card faces, suit colours): CSS/gradient only, mirrors backend/src/modules/store/catalog.js. */
 import { cardBackImage } from './themes';
+import { artBack } from './cardArt';
 
 export const DEFAULT_BACK = 'royal-red';
 export const DEFAULT_FACE = 'classic';
@@ -17,10 +18,20 @@ export const BACK_DESIGNS = {
   'rose-lace': { primary: '#831843', secondary: '#fbcfe8', pattern: 'lace' },
   dragon: { primary: '#450a0a', secondary: '#f59e0b', pattern: 'dragon' },
   'violet-dusk': { primary: '#3b0764', secondary: '#e9d5ff', pattern: 'diamonds' },
+  'royal-dragon': { primary: '#3b0a0a', secondary: '#f5c542', pattern: 'royal-dragon' },
+  'neon-samurai': { primary: '#12082e', secondary: '#f472b6', pattern: 'samurai' },
+  'ice-diamond': { primary: '#0b2a4a', secondary: '#7dd3fc', pattern: 'ice-diamond' },
+  'golden-crown': { primary: '#2a1a02', secondary: '#f5c542', pattern: 'golden-crown' },
+  'cosmic-galaxy': { primary: '#0a0626', secondary: '#a78bfa', pattern: 'galaxy' },
+  'phoenix-fire': { primary: '#3b0707', secondary: '#fbbf24', pattern: 'phoenix' },
 };
+
+/** Rarity of each premium back, so a card back can glow (epic purple, legendary gold) wherever it is drawn. */
+export const BACK_RARITY = { 'royal-dragon': 'EPIC', 'neon-samurai': 'EPIC', 'ice-diamond': 'EPIC', 'golden-crown': 'LEGENDARY', 'cosmic-galaxy': 'LEGENDARY', 'phoenix-fire': 'LEGENDARY', dragon: 'LEGENDARY', 'gold-foil': 'EPIC', peacock: 'EPIC' };
 
 export const FACE_STYLES = {
   classic: 'classic', 'bold-modern': 'bold', minimal: 'minimal', 'royal-gold': 'royal', neon: 'neon', 'large-index': 'large',
+  'gold-leaf': 'goldleaf', 'jewel-corner': 'jewel', 'imperial-gold': 'imperial', 'royal-diamond': 'diamondroyal',
 };
 
 export const SUIT_SCHEMES = {
@@ -33,6 +44,8 @@ export const RARITY_COLOR = { COMMON: '#9ca3af', RARE: '#38bdf8', EPIC: '#c084fc
 /** CSS background-image for any back design (adds the patterns the table themes do not use). */
 export function backImage(cfg) {
   if (!cfg) return undefined;
+  const art = artBack(cfg);
+  if (art) return art;
   const a = cfg.primary;
   const b = cfg.secondary;
   switch (cfg.pattern) {
@@ -52,6 +65,7 @@ export function backImage(cfg) {
 }
 
 export const backConfig = (key) => BACK_DESIGNS[key] || null;
+export const backRarity = (key) => (BACK_RARITY[key] || '').toLowerCase() || undefined;
 
 /** Inline CSS variables for one card back (used per seat and in previews). */
 export function backVars(key) {
@@ -77,6 +91,8 @@ export function applyCosmeticVars(sel, el = typeof document !== 'undefined' ? do
     ['--cos-back-image', '--cos-back-secondary'].forEach((k) => { if (back) el.style.setProperty(k, back[k]); else el.style.removeProperty(k); });
     Object.entries(suits || {}).forEach(([k, v]) => el.style.setProperty(k, v));
     el.setAttribute('data-card-face', face);
+    const rar = sel?.CARD_BACK ? backRarity(sel.CARD_BACK) : undefined;
+    if (rar) el.setAttribute('data-back-rarity', rar); else el.removeAttribute('data-back-rarity');
   }
   return { back, suits, face };
 }

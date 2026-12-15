@@ -15,6 +15,8 @@ import { openDailyModal } from '../features/rewards/rewardsSlice';
 import { selectThemeList } from '../features/themes/themesSlice';
 import { RARITY_COLOR } from '../utils/cosmetics';
 
+const RARITY_TABS = ['ALL', 'COMMON', 'RARE', 'EPIC', 'LEGENDARY'];
+
 /** Cosmetics store: card backs, faces, suit colours and table themes, bought with coins. */
 export default function Store() {
   const dispatch = useDispatch();
@@ -22,13 +24,14 @@ export default function Store() {
   const balance = useSelector(selectBalance);
   const themeList = useSelector(selectThemeList);
   const [tab, setTab] = useState('CARD_BACK');
+  const [rarity, setRarity] = useState('ALL');
   const [pickedKey, setPickedKey] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [revealKey, setRevealKey] = useState(null);
 
   useEffect(() => { dispatch(fetchStore()); dispatch(fetchWallet()); }, [dispatch]);
 
-  const list = useMemo(() => items.filter((i) => i.type === tab), [items, tab]);
+  const list = useMemo(() => items.filter((i) => i.type === tab && (rarity === 'ALL' || i.rarity === rarity)), [items, tab, rarity]);
   const picked = useMemo(() => items.find((i) => i.key === pickedKey && i.type === tab) || null, [items, pickedKey, tab]);
   const revealed = items.find((i) => i.key === revealKey) || null;
   useBodyLock(!!revealed);
@@ -69,6 +72,12 @@ export default function Store() {
         ))}
       </div>
 
+      <div className="store-tabs store-tabs--rarity" role="group" aria-label="Filter by rarity">
+        {RARITY_TABS.map((r) => (
+          <button key={r} type="button" aria-pressed={rarity === r} data-testid={`rarity-${r.toLowerCase()}`} className={`store-tab store-tab--rarity store-tab--${r.toLowerCase()} ${rarity === r ? 'store-tab--on' : ''}`} onClick={() => { setRarity(r); setPickedKey(null); }}>{r === 'ALL' ? 'All' : r[0] + r.slice(1).toLowerCase()}</button>
+        ))}
+      </div>
+
       {error && <div className="error-text" role="alert">{error}</div>}
       <StateBox loading={loading && !loaded} empty={loaded && !list.length} emptyText="Nothing in this category yet">
         <StorePreview item={picked} selected={selected} themeList={themeList} />
@@ -94,7 +103,7 @@ export default function Store() {
 
       <PurchaseConfirmModal
         open={confirm && !!picked}
-        item={picked && { name: picked.name, price: picked.price, kind: TABS.find((x) => x.type === picked.type)?.label, preview: <Swatch item={picked} /> }}
+        item={picked && { name: picked.name, price: picked.price, rarity: picked.rarity, kind: TABS.find((x) => x.type === picked.type)?.label, preview: <Swatch item={picked} /> }}
         balance={coins}
         busy={busy === picked?.key}
         error={confirm ? error : null}

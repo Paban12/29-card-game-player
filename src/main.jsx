@@ -24,6 +24,8 @@ import './styles/roundpoints.scss';
 import './styles/pair.scss';
 import './styles/gameresult.scss';
 import './styles/modals.scss';
+import './styles/matchend.scss';
+import './styles/maintenance.scss';
 
 installAudioUnlock();
 // Keep the sound switch in step with Settings -> Sound effects, and click buttons with a soft tap.

@@ -5,7 +5,8 @@ import { faClockRotateLeft, faTrophy, faUserGroup, faBell, faUserPlus, faCrown }
 import { PageHeader, StateBox } from '../components/common/Common';
 import PlayerAvatar from '../components/game/PlayerAvatar';
 import { addFriend, fetchFriends, fetchHistory, fetchLeaderboard, selectProfile } from '../features/profile/profileSlice';
-import { fetchNotifications, markNotificationRead } from '../features/notification/notificationSlice';
+import { claimNotificationReward, fetchNotifications, markNotificationRead } from '../features/notification/notificationSlice';
+import { fetchWallet } from '../features/wallet/walletSlice';
 import { selectCurrentUser } from '../features/auth/authSlice';
 import { toast } from 'react-toastify';
 
@@ -145,6 +146,10 @@ export function Notifications() {
                 <b>{n.title || 'Notification'}</b>
                 <div className="muted">{n.message || n.body}</div>
               </div>
+              {n.data?.coins > 0 && !n.data?.claimedAt && (
+                <button type="button" className="btn btn--sm" onClick={async () => { const r = await dispatch(claimNotificationReward(n.id)); if (claimNotificationReward.fulfilled.match(r)) dispatch(fetchWallet()); }}>Claim {n.data.coins} coins</button>
+              )}
+              {n.data?.coins > 0 && n.data?.claimedAt && <span className="muted">Claimed</span>}
               {!n.read && <button type="button" className="btn btn--sm btn--ghost" onClick={() => dispatch(markNotificationRead(n.id))}>Mark read</button>}
             </li>
           ))}

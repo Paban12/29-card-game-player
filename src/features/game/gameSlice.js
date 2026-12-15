@@ -59,6 +59,8 @@ const initialState = {
   trickResult: null,
   roundResult: null, // last completed round, shown between rounds
   trumpReveal: null,
+  shownRound: null, // round whose result panel was already shown (a later gameState must not re-open it)
+  hold: null, // server-authoritative event pause { kind, seq, until, info }: round/match result, trump reveal, pair, double, bid won
   presence: {}, // seat -> 'disconnected' | 'timeout'
   lastEvent: null,
   left: null, // id of a game the player just left; late responses for it are ignored
@@ -80,7 +82,14 @@ const gameSlice = createSlice({
       if (!state.trickResult && payload.trickPauseRemainingMs > 150 && payload.lastTrick?.plays?.length) {
         state.trickResult = { winnerSeat: payload.lastTrick.winnerSeat, plays: payload.lastTrick.plays, points: payload.lastTrick.points ?? null, pauseMs: payload.trickPauseRemainingMs, at: Date.now() };
       }
-      if (payload.phase === 'ROUND_SCORING' && payload.lastRoundResult && !state.roundResult) state.roundResult = { ...payload.lastRoundResult, at: Date.now() };
+      // joined / reconnected while a round or match result is on hold: show it for the remaining time
+      if (payload.lastRoundResult && !state.roundResult && state.shownRound !== (payload.lastRoundResult.round ?? payload.round)) {
+        state.shownRound = payload.lastRoundResult.round ?? payload.round;
+        state.roundResult = { ...payload.lastRoundResult, round: payload.lastRoundResult.round ?? payload.round, matchScore: payload.matchScore, redBlack: payload.redBlack, matchCompleted: payload.matchStatus === 'COMPLETED', at: Date.now() };
+      }
+      if (payload.holdRemainingMs > 0 && payload.holdKind) {
+        state.hold = { kind: payload.holdKind, seq: payload.holdSeq || 0, info: payload.holdInfo || null, until: Date.now() + payload.holdRemainingMs };
+      }
       (payload.players || []).forEach((p) => {
         if (p.connected) delete state.presence[p.seat];
         else state.presence[p.seat] = state.presence[p.seat] || 'disconnected';
@@ -142,6 +151,7 @@ const gameSlice = createSlice({
         case 'scoreUpdated':
           if (data.scores) g.scores = data.scores;
           if (data.matchScore) g.matchScore = data.matchScore;
+          if (data.redBlack) g.redBlack = data.redBlack;
           break;
         case 'doubleUpdated':
           if (data.multiplier) g.multiplier = data.multiplier;
@@ -159,7 +169,7 @@ const gameSlice = createSlice({
           g.pair = null;
           g.canDeclarePair = false;
           g.round = data.round ?? data.roundNumber ?? g.round;
-          if (data.totalRounds) g.totalRounds = data.totalRounds;
+          g.totalRounds = data.totalRounds ?? null;
           if (data.dealerSeat !== undefined) g.dealerSeat = data.dealerSeat;
           g.multiplier = 1;
           g.doubling = { state: 'NONE' };
@@ -176,11 +186,15 @@ const gameSlice = createSlice({
             multiplier: data.multiplier ?? 1,
             gamePointsDelta: data.gamePointsDelta,
             matchScore: data.matchScore,
+            redBlack: data.redBlack,
+            matchCompleted: !!data.matchCompleted,
             ...pairFields(data),
           };
           g.roundResults = [...(g.roundResults || []).filter((r) => r.round !== entry.round), entry];
           if (data.matchScore) g.matchScore = { ...(g.matchScore || {}), ...data.matchScore };
+          if (data.redBlack) g.redBlack = data.redBlack;
           state.roundResult = { ...entry, at: Date.now() };
+          state.shownRound = entry.round;
           break;
         }
         case 'turnChanged':
@@ -198,6 +212,10 @@ const gameSlice = createSlice({
       state.result = normalizeResult(full) || state.result;
       if (state.data) {
         state.data.phase = 'GAME_COMPLETED';
+        state.data.status = 'COMPLETED';
+        state.data.matchStatus = 'COMPLETED';
+        if (payload?.winnerTeam !== undefined) state.data.winnerTeam = payload.winnerTeam;
+        if (payload?.result?.redBlack) state.data.redBlack = payload.result.redBlack;
         if (payload?.matchScore) state.data.matchScore = { ...(state.data.matchScore || {}), ...payload.matchScore };
       }
     },
@@ -224,6 +242,9 @@ const gameSlice = createSlice({
     },
     clearTrumpReveal(state) {
       state.trumpReveal = null;
+    },
+    clearHold(state) {
+      state.hold = null;
     },
     resetGame() {
       return initialState;
@@ -279,6 +300,7 @@ export const {
   clearTrickResult,
   clearRoundResult,
   clearTrumpReveal,
+  clearHold,
   resetGame,
 } = gameSlice.actions;
 

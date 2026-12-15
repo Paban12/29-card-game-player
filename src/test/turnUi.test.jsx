@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import PlayerSeat from '../components/game/PlayerSeat';
 import GameTable from '../components/game/GameTable';
 import GameStatus from '../components/game/GameStatus';
-import { RoundDots } from '../components/game/RoundDots';
+import { RoundMeter } from '../components/game/RoundMeter';
 import TrumpIndicator, { ContractCenter } from '../components/game/TrumpIndicator';
 import TeamScoreboard from '../components/game/TeamScoreboard';
 import { toastKindFor, ToastBody, ToastIcon, installToastEnhancer } from '../utils/toastConfig';
@@ -54,12 +54,13 @@ describe('status bar countdown', () => {
 });
 
 describe('header and score strip', () => {
-  it('round dots: one per round, past rounds done, current highlighted', () => {
-    render(<RoundDots round={3} total={6} />);
-    expect(screen.getByTestId('round-dots').children).toHaveLength(6);
-    expect(screen.getAllByTestId('round-dot-done')).toHaveLength(2);
-    expect(screen.getAllByTestId('round-dot-current')).toHaveLength(1);
-    expect(screen.getAllByTestId('round-dot-todo')).toHaveLength(3);
+  it('round meter: red cells for a positive score, black cells for a negative one, goal is +6', () => {
+    render(<RoundMeter matchScore={{ A: 2, B: -3 }} redBlack={{ A: { red: 2, black: 0 }, B: { red: 0, black: 3 } }} target={6} myTeam="A" />);
+    expect(screen.getByTestId('meter-goal')).toHaveTextContent('First to +6');
+    expect(screen.getAllByTestId('meter-on-red')).toHaveLength(2);
+    expect(screen.getAllByTestId('meter-on-black')).toHaveLength(3);
+    expect(screen.getByTestId('meter-net-A')).toHaveTextContent('+2');
+    expect(screen.getByTestId('meter-net-B')).toHaveTextContent('-3');
   });
   it('contract centre shows bid, team and a multiplier class', () => {
     render(<ContractCenter contract={{ amount: 18, teamId: 'A' }} multiplier={4} />);

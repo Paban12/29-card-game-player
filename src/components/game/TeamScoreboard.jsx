@@ -4,7 +4,7 @@ import ScoreSixCard from './ScoreSixCard';
 const LABELS = { A: 'Team A P1+P3', B: 'Team B P2+P4' };
 
 /** Round badge plus each team's cumulative match score as a SIX card (red >= 0, black < 0) and round points. */
-export default function TeamScoreboard({ scores, matchScore, myTeam, round, totalRounds = 6, multiplier = 1, defaultCollapsed = false, showRound = true, centre = null }) {
+export default function TeamScoreboard({ scores, matchScore, myTeam, round, multiplier = 1, defaultCollapsed = false, showRound = true, centre = null }) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const teams = ['A', 'B'];
   const team = (t) => (
@@ -29,7 +29,7 @@ export default function TeamScoreboard({ scores, matchScore, myTeam, round, tota
     <div className={`scoreboard ${collapsed ? 'scoreboard--collapsed' : ''}`} data-testid="scoreboard">
       {showRound && round !== undefined && round !== null && (
         <div className="scoreboard__team" data-testid="round-badge">
-          Round {round} of {totalRounds}
+          Round {round}
           <span className={`badge badge--mult mult-${multiplier}`} data-testid="multiplier-badge">x{multiplier}</span>
         </div>
       )}

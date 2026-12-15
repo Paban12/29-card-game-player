@@ -13,7 +13,7 @@ describe('onboarding', () => {
 
   it('shows 3 slides in the designed order', () => {
     view();
-    expect(SLIDES.map((s) => s.hi)).toEqual(['Partner', 'Card Points', 'Hidden Trump', '6 Round Match', 'Table']);
+    expect(SLIDES.map((s) => s.hi)).toEqual(['Partner', 'Card Points', 'Hidden Trump', 'First to +6', 'Table']);
     expect(screen.getByTestId('ob-slide-4')).toBeTruthy();
   });
   it('auto advances the dots and loops', () => {

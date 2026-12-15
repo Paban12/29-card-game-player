@@ -58,7 +58,7 @@ export default function PreviewTable() {
   return (
     <div className="game" data-testid="preview-table" data-table-theme={theme.key} data-card-face={faceStyle(cos.face)} style={{ ...themeVars(theme), ...backVars(cos.back), ...suitVars(cos.suits) }}>
       <div className="game__top">
-        <div className="game__title"><b>Round 3/6</b><span className="game__phase">{phaseLabel(game.phase)}</span><VariantBadge rules={rules} /></div>
+        <div className="game__title"><b>Round 3</b><span className="game__phase">{phaseLabel(game.phase)}</span><VariantBadge rules={rules} /></div>
         <div className="game__tools" style={{ gap: 6, flexWrap: 'wrap' }}>
           <button type="button" className="btn btn--sm" onClick={() => setScore((s) => ({ A: s.A + 1, B: s.B - 1 }))}>A +1</button>
           <button type="button" className="btn btn--sm" onClick={() => setScore((s) => ({ A: s.A - 1, B: s.B + 1 }))}>B +1</button>
@@ -91,7 +91,7 @@ export default function PreviewTable() {
         ))}
       </div>
       <div className="game__scorebar">
-        <TeamScoreboard scores={{ A: { points: 9, tricks: 2 }, B: { points: 4, tricks: 0 } }} matchScore={score} myTeam="A" round={3} totalRounds={6} multiplier={mult} showRound={false} />
+        <TeamScoreboard scores={{ A: { points: 9, tricks: 2 }, B: { points: 4, tricks: 0 } }} matchScore={score} myTeam="A" round={3} multiplier={mult} showRound={false} />
         <TrumpIndicator trump={trump} contract={{ amount: 19, teamId: 'A' }} multiplier={mult} />
         <SeventhCardIndicator seventh={seventh} flipping={flip} onFlipEnd={() => setFlip(false)} />
         <JokerStatusChip jokerStatus={jokerStatus} rules={rules} />

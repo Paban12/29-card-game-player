@@ -15,6 +15,7 @@ import Rooms from './pages/Rooms';
 import RoomLobby from './pages/RoomLobby';
 import Game from './pages/Game';
 import PreviewTable from './pages/PreviewTable';
+import PreviewResult from './pages/PreviewResult';
 import Result from './pages/Result';
 import { History, Leaderboard, Friends, Notifications } from './pages/Lists';
 import Profile, { ProfileSetup } from './pages/Profile';
@@ -32,6 +33,8 @@ import { fetchWallet } from './features/wallet/walletSlice';
 import { fetchLevel } from './features/level/levelSlice';
 import { fetchThemes, selectActiveTheme } from './features/themes/themesSlice';
 import { applyThemeVars } from './utils/themes';
+import MaintenanceGate from './components/common/MaintenanceScreen';
+import { maintenanceStarted } from './features/maintenance/maintenanceSlice';
 
 /** Owns the socket lifecycle: connect while a token exists, disconnect on logout. */
 export function SocketBridge() {
@@ -84,6 +87,7 @@ export default function App() {
         toast.info(SESSION_EXPIRED_MESSAGE, { toastId: 'session-expired' });
       },
       onTokens: (t) => dispatch(tokensRefreshed(t)),
+      onMaintenance: (m) => dispatch(maintenanceStarted(m)),
     });
     if (accessToken) dispatch(bootstrapAuth());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -93,6 +97,7 @@ export default function App() {
   return (
     <>
       <OfflineBanner />
+      <MaintenanceGate />
       <SocketBridge />
       <ThemeApplier />
       <CosmeticApplier />
@@ -100,6 +105,7 @@ export default function App() {
       <RippleHost />
       <Routes>
         {import.meta.env.DEV && <Route path="/preview/table" element={<PreviewTable />} />}
+        {import.meta.env.DEV && (<Route element={<AppShell />}><Route path="/preview/result" element={<PreviewResult />} /><Route path="/preview/result/:variant" element={<PreviewResult />} /></Route>)}
       <Route path="/splash" element={<Splash />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route element={<PublicOnlyRoute />}>
@@ -135,4 +141,5 @@ export default function App() {
     </>
   );
 }
+
 

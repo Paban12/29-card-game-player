@@ -31,12 +31,13 @@ export default function PurchaseConfirmModal({ open, item, balance = 0, busy = f
   const short = price > coins;
   return createPortal(
     <div className="pm-overlay" onClick={() => !busy && onCancel?.()}>
-      <div className="pm" role="dialog" aria-modal="true" aria-labelledby="pm-title" data-testid="purchase-modal" onClick={(e) => e.stopPropagation()}>
+      <div className={`pm ${item.rarity ? `pm--${item.rarity.toLowerCase()}` : ''}`} data-rarity={item.rarity || undefined} role="dialog" aria-modal="true" aria-labelledby="pm-title" data-testid="purchase-modal" onClick={(e) => e.stopPropagation()}>
         <h3 id="pm-title">Buy {item.name}?</h3>
         <div className="pm__preview" data-testid="pm-preview" aria-hidden="true">{item.preview}</div>
         <div className="pm__name">
           <b>{item.name}</b>
           {item.kind && <span className="pm__kind">{item.kind}</span>}
+          {item.rarity && <span className={`rarity rarity--${item.rarity.toLowerCase()}`} data-testid="pm-rarity">{item.rarity}</span>}
         </div>
         <dl className="pm__rows">
           <div><dt>Price</dt><dd data-testid="pm-price"><CoinIcon size={14} /> {fmt(price)} coins</dd></div>

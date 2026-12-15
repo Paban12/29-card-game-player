@@ -1,5 +1,5 @@
 import { SUIT_SYMBOL, SUIT_NAME, isRed, parseCard, isJokerCard } from '../../utils/cards';
-import { backVars, faceStyle, suitVars } from '../../utils/cosmetics';
+import { backRarity, backVars, faceStyle, suitVars } from '../../utils/cosmetics';
 import JokerCard from './JokerCard';
 
 /**
@@ -14,7 +14,7 @@ export default function PlayingCard({ card, faceDown = false, legal = false, dis
   const overrides = { ...(back ? backVars(back) : {}), ...(suits ? suitVars(suits) : {}), ...(dealFrom ? { '--deal-x': `${dealFrom.x}px`, '--deal-y': `${dealFrom.y}px` } : {}) };
   if (faceDown || !card) {
     cls.push('pcard--back');
-    return <div className={cls.join(' ')} style={Object.keys(overrides).length ? overrides : undefined} aria-label="Hidden card" data-testid="card-back" data-back={back || undefined} />;
+    return <div className={cls.join(' ')} style={Object.keys(overrides).length ? overrides : undefined} aria-label="Hidden card" data-testid="card-back" data-back={back || undefined} data-rarity={back ? backRarity(back) : undefined} />;
   }
   if (isJokerCard(card)) return <JokerCard card={card} small={small} legal={legal} disabled={disabled} selected={selected} onClick={onClick} enter={enter} />;
   const { rank, suit } = parseCard(card);

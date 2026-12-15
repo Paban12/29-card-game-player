@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useBodyLock } from '../../utils/useBodyLock';
+import { useBodyLock, releaseStaleBodyLock } from '../../utils/useBodyLock';
+import SectionBoundary from './SectionBoundary';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -204,7 +205,7 @@ export function TopBar({ onMenu }) {
 export function AppShell() {
   const location = useLocation();
   const [menu, setMenu] = useState(false);
-  useEffect(() => { setMenu(false); }, [location.pathname]);
+  useEffect(() => { setMenu(false); releaseStaleBodyLock(); }, [location.pathname]);
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -212,7 +213,7 @@ export function AppShell() {
       <TopBar onMenu={() => setMenu(true)} />
       <div className="page" id="main">
         <PageTransition pageKey={location.pathname}>
-          <Outlet />
+          <SectionBoundary name="page" resetKey={location.pathname}><Outlet /></SectionBoundary>
         </PageTransition>
       </div>
       <BottomNav />

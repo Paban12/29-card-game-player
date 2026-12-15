@@ -12,7 +12,7 @@ export const SLIDES = [
   { id: 'partner', lead: 'Play with a', hi: 'Partner', d: 'Four players, two teams. Your partner sits opposite you.', Scene: PartnerScene },
   { id: 'points', lead: 'Know your', hi: 'Card Points', d: 'Jack 3, Nine 2, Ace 1, Ten 1. All 28 points plus the last trick make 29.', Scene: PointsScene },
   { id: 'trump', lead: 'Bid and pick a', hi: 'Hidden Trump', d: 'Win the bid, secretly choose trump, then lead your team to victory.', Scene: TrumpScene },
-  { id: 'rounds', lead: 'Win a', hi: '6 Round Match', d: 'Each match has 6 rounds. Double or redouble to win bigger.', Scene: MatchScene },
+  { id: 'rounds', lead: 'Win a', hi: 'First to +6', d: 'Play rounds until a team reaches +6 on its red score. Double or redouble to win faster.', Scene: MatchScene },
   { id: 'table', lead: 'Never wait for a', hi: 'Table', d: 'Robots fill empty seats so a game always starts.', Scene: RobotScene },
 ];
 

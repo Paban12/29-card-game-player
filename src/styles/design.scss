@@ -104,9 +104,9 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.2px; }
 @keyframes lightSweep { 0%, 60% { transform: translateX(-30%); opacity: 0; } 70% { opacity: 1; } 100% { transform: translateX(30%); opacity: 0; } }
 
 // ================================================================ motion helpers
-.page-enter { animation: pageIn 0.34s var(--ease-out) both; }
+.page-enter { animation: pageIn 0.34s var(--ease-out); } // no fill-mode: if the animation never runs, the page stays visible
 @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.stagger > * { animation: rise 0.42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--step, 45ms)); }
+.stagger > * { animation: rise 0.42s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--step, 45ms)); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden;
@@ -357,3 +357,51 @@ html[data-anim='on'] .list.card-panel > li:nth-child(n+5) { animation-delay: 200
 }
 .suit-card__hint[data-testid^='trump-hint'] { display: block; font-size: 12px; opacity: 0.85; white-space: nowrap; }
 @media (max-width: 480px) { .trump-hand .pcard { width: 34px; height: 50px; } .popup--trump { max-height: 88dvh; overflow-y: auto; } }
+
+// ================================================================ premium card faces (epic / legendary) and back glow
+$gold-ink: #7a4b00;
+@include face('goldleaf') {
+  background: linear-gradient(145deg, #fff6d6, #f4dc93 55%, #fff1bd); border: 2px solid #c9961a; box-shadow: inset 0 0 0 2px #fff6d6, inset 0 0 0 3px #d4a72c, 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(192, 132, 252, 0.45);
+  .pcard__corner { text-shadow: 0 1px 0 #ffe9a0, 0 0 2px rgba(201, 150, 26, 0.6); }
+  .pcard__center { opacity: 0.4; filter: drop-shadow(0 1px 0 #ffe9a0); }
+}
+@include face('jewel') {
+  background: linear-gradient(160deg, #fdfcff, #ece6fb); border: 2px solid #7c3aed; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(192, 132, 252, 0.55);
+  background-image: radial-gradient(circle at 7px 7px, #a855f7 0 3px, transparent 3.5px), radial-gradient(circle at calc(100% - 7px) 7px, #22d3ee 0 3px, transparent 3.5px), radial-gradient(circle at 7px calc(100% - 7px), #22d3ee 0 3px, transparent 3.5px), radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #a855f7 0 3px, transparent 3.5px), linear-gradient(160deg, #fdfcff, #ece6fb);
+  .pcard__corner { top: 11px; left: 4px; }
+  .pcard__corner--br { top: auto; left: auto; bottom: 11px; right: 4px; }
+}
+@include face('imperial') {
+  position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #ffe48a, #e8b53a 50%, #ffd966); border: 2px solid #8a5a00; color: $gold-ink; box-shadow: inset 0 0 0 2px #ffe9a0, 0 3px 12px rgba(0, 0, 0, 0.55), 0 0 16px rgba(251, 191, 36, 0.7);
+  &[data-suit='H'], &[data-suit='D'] { color: #8f1010; }
+  &::before { content: ''; position: absolute; inset: -20% -60%; background: linear-gradient(100deg, transparent 40%, rgba(255, 196, 40, 0.65) 50%, transparent 60%); transform: translateX(-60%); pointer-events: none; }
+  .pcard__corner, .pcard__center { position: absolute; z-index: 1; }
+}
+@include face('diamondroyal') {
+  position: relative; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #26221a, #0d0b08); border: 2px solid #e8b53a; color: #f5c542; box-shadow: inset 0 0 0 2px #0d0b08, inset 0 0 0 3px #b8860b, 0 3px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(251, 191, 36, 0.65);
+  &[data-suit='H'], &[data-suit='D'] { color: #ff9a8a; }
+  &::before { content: ''; position: absolute; inset: -20% -60%; background: linear-gradient(100deg, transparent 40%, rgba(245, 197, 66, 0.5) 50%, transparent 60%); transform: translateX(-60%); pointer-events: none; }
+  .pcard__corner, .pcard__center { position: absolute; z-index: 1; text-shadow: 0 0 6px rgba(245, 197, 66, 0.7); }
+}
+// the gold shine only moves on legendary faces and only when animations are on
+html[data-anim='on'] .pcard[data-face='imperial']::before, html[data-anim='on'] .pcard[data-face='diamondroyal']::before,
+html[data-anim='on'][data-card-face='imperial'] .pcard:not([data-face]):not(.pcard--back)::before, html[data-anim='on'][data-card-face='diamondroyal'] .pcard:not([data-face]):not(.pcard--back)::before { animation: goldSweep 3.4s ease-in-out infinite; }
+@keyframes goldSweep { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+
+// rarity glow on card backs: epic purple, legendary gold
+.pcard.pcard--back[data-rarity='epic'], html[data-back-rarity='epic'] .pcard--back:not([data-back]) { box-shadow: 0 0 0 1px #c084fc, 0 0 12px rgba(192, 132, 252, 0.8), 0 3px 8px rgba(0, 0, 0, 0.5); }
+.pcard.pcard--back[data-rarity='legendary'], html[data-back-rarity='legendary'] .pcard--back:not([data-back]) { box-shadow: 0 0 0 1px #fbbf24, 0 0 14px rgba(251, 191, 36, 0.85), 0 3px 8px rgba(0, 0, 0, 0.5); }
+html[data-anim='on'] .pcard.pcard--back[data-rarity='legendary'], html[data-anim='on'][data-back-rarity='legendary'] .pcard--back:not([data-back]) { animation: backGlowGold 2.6s ease-in-out infinite alternate; }
+@keyframes backGlowGold { from { filter: brightness(1); } to { filter: brightness(1.12) saturate(1.1); } }
+@media (prefers-reduced-motion: reduce) { .pcard::before, .pcard--back { animation: none !important; } }
+
+// store rarity filter + confirm modal glow
+.store-tabs--rarity { padding-top: 0; .store-tab { min-height: 36px; padding: 0 12px; font-size: 0.8rem; }
+  .store-tab--epic.store-tab--on { border-color: #c084fc; box-shadow: 0 0 12px rgba(192, 132, 252, 0.6); color: #e9d5ff; }
+  .store-tab--legendary.store-tab--on { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.7); color: #fde68a; }
+  .store-tab--epic { color: #c084fc; } .store-tab--legendary { color: #fbbf24; } }
+.pm--epic { border-color: #c084fc !important; box-shadow: 0 0 28px rgba(192, 132, 252, 0.55), 0 12px 30px rgba(0, 0, 0, 0.6) !important; }
+.pm--legendary { border-color: #fbbf24 !important; box-shadow: 0 0 30px rgba(251, 191, 36, 0.65), 0 12px 30px rgba(0, 0, 0, 0.6) !important; }
+.pm__name .rarity { margin-left: 8px; }

@@ -37,8 +37,8 @@ describe('DoublePanel', () => {
 
 describe('round / multiplier display', () => {
   it('shows Round N of 6, multiplier badge and cumulative (negative) match score', () => {
-    render(<TeamScoreboard scores={{ A: { points: 3, tricks: 1 }, B: { points: 5, tricks: 2 } }} matchScore={{ A: -2, B: 2 }} myTeam="A" round={3} totalRounds={6} multiplier={4} />);
-    expect(screen.getByTestId('round-badge')).toHaveTextContent('Round 3 of 6');
+    render(<TeamScoreboard scores={{ A: { points: 3, tricks: 1 }, B: { points: 5, tricks: 2 } }} matchScore={{ A: -2, B: 2 }} myTeam="A" round={3} multiplier={4} />);
+    expect(screen.getByTestId('round-badge')).toHaveTextContent('Round 3');
     expect(screen.getByTestId('multiplier-badge')).toHaveTextContent('x4');
     expect(screen.getByTestId('match-A')).toHaveTextContent('-2');
     expect(screen.getByTestId('match-B')).toHaveTextContent('2');
@@ -65,7 +65,7 @@ describe('RoundResult', () => {
 describe('roundCompleted / doubleUpdated reducers', () => {
   it('stores the round result, cumulative score and multiplier', () => {
     const store = createStore();
-    store.dispatch(gameStateReceived(sampleGame({ phase: 'DOUBLING', round: 1, totalRounds: 6, multiplier: 1 })));
+    store.dispatch(gameStateReceived(sampleGame({ phase: 'DOUBLING', round: 1, totalRounds: null, multiplier: 1 })));
     store.dispatch(gameEventReceived({ type: 'doubleUpdated', data: { state: 'DOUBLED', multiplier: 2 } }));
     expect(store.getState().game.data.multiplier).toBe(2);
     expect(store.getState().score.multiplier).toBe(2);
@@ -78,7 +78,7 @@ describe('roundCompleted / doubleUpdated reducers', () => {
     expect(s.game.roundResult).toMatchObject({ round: 1, success: false, multiplier: 2 });
     expect(s.score.matchScore).toMatchObject({ A: 0, B: -2 });
     expect(s.score.roundResults).toHaveLength(1);
-    store.dispatch(gameEventReceived({ type: 'roundStarted', data: { round: 2, totalRounds: 6, dealerSeat: 1 } }));
+    store.dispatch(gameEventReceived({ type: 'roundStarted', data: { round: 2, totalRounds: null, dealerSeat: 1 } }));
     expect(store.getState().score.round).toBe(2);
     expect(store.getState().score.multiplier).toBe(1);
     expect(store.getState().game.data.dealerSeat).toBe(1);
@@ -103,12 +103,12 @@ describe('result screen', () => {
     expect(screen.getByTestId('final-B')).toHaveTextContent('-3');
     expect(screen.getByTestId('round-row-2')).toHaveTextContent('Failed');
   });
-  it('shows a draw and a tie-break extra round label', () => {
+  it('shows a draw and the dynamic rounds played (no tie-break label)', () => {
     const seven = Array.from({ length: 7 }, (_, i) => ({ round: i + 1, declarerTeam: 'A', bid: 16, teamPoints: { A: 15, B: 14 }, success: false, multiplier: 1, gamePointsDelta: { A: 0, B: 0 }, matchScore: { A: 0, B: 0 } }));
     render(<GameResult result={normalizeResult({ winnerTeam: null, draw: true, matchScore: { A: 0, B: 0 }, rounds: seven, roundsPlayed: 7 })} myTeam="A" />);
     expect(screen.getByTestId('result-banner')).toHaveTextContent('Draw');
-    expect(screen.getByTestId('tiebreak-label')).toBeInTheDocument();
-    expect(screen.getByTestId('round-row-7')).toHaveTextContent('tie-break');
+    expect(screen.getByText('7 Rounds Played')).toBeInTheDocument();
+    expect(screen.queryByTestId('tiebreak-label')).toBeNull();
   });
   it('gameCompleted reducer keeps the rounds array', () => {
     const store = createStore();

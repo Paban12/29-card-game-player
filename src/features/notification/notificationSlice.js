@@ -19,6 +19,16 @@ export const markNotificationRead = createAsyncThunk('notification/read', async 
   }
 });
 
+/** Claim the coins attached to an admin broadcast (the server pays once only). */
+export const claimNotificationReward = createAsyncThunk('notification/claim', async (id, { rejectWithValue }) => {
+  try {
+    const r = await notificationApi.claim(id);
+    return { id, ...r };
+  } catch (e) {
+    return rejectWithValue(e?.normalized?.message || e.message);
+  }
+});
+
 const initialState = { items: [], loading: false, error: null };
 
 const notificationSlice = createSlice({
@@ -46,6 +56,10 @@ const notificationSlice = createSlice({
         s.loading = false;
         s.error = payload || 'Failed to load';
       });
+    b.addCase(claimNotificationReward.fulfilled, (s, { payload }) => {
+      const n = s.items.find((x) => x.id === payload.id);
+      if (n) { n.read = true; n.data = { ...(n.data || {}), claimedAt: n.data?.claimedAt || new Date().toISOString() }; }
+    });
     b.addCase(markNotificationRead.fulfilled, (s, { payload }) => {
       const n = s.items.find((x) => x.id === payload);
       if (n) n.read = true;
