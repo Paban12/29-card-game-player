@@ -36,6 +36,7 @@ import TrumpRevealModal from '../components/game/TrumpRevealModal';
 import DoublePanel from '../components/game/DoublePanel';
 import RoundResult from '../components/game/RoundResult';
 import TeamScoreboard from '../components/game/TeamScoreboard';
+import RoundPoints from '../components/game/RoundPoints';
 import GameStatus, { phaseLabel } from '../components/game/GameStatus';
 import ReconnectOverlay from '../components/game/ReconnectOverlay';
 import GameChat from '../components/game/GameChat';
@@ -182,6 +183,9 @@ export default function Game() {
         <SeventhCardIndicator seventh={game.seventhCard} flipping={rules.seventhCardSelection.flipping} onFlipEnd={() => dispatch(endFlip())} />
         <JokerStatusChip jokerStatus={rules.jokerStatus} rules={rules.gameRules} />
       </div>
+      {['GAME_PLAYING', 'DOUBLING', 'ROUND_COMPLETED'].includes(phase) && (
+        <RoundPoints scores={score.scores} contract={score.contract ?? game.contract} myTeam={game.myTeam} round={round} />
+      )}
 
       <div className="game__body">
         <GameTable game={game} deadline={game.turnDeadline || doubling.deadline || null} presence={presence} trickResult={trickResult} onTrickDone={() => dispatch(clearTrickResult())} />

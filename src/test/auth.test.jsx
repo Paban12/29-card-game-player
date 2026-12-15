@@ -103,11 +103,13 @@ describe('Auth screens (mockup layout)', () => {
 
   it('register shows inline errors and a confirm mismatch', async () => {
     renderWithProviders(null, { route: '/register', routes });
-    expect(screen.getByText('At least 8 characters')).toBeInTheDocument();
+    expect(screen.getByText('8+ characters, with a letter and a number')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /register/i }));
-    expect(screen.getByText('Username must be at least 3 characters')).toBeInTheDocument();
-    expect(screen.getByText('Enter a valid email')).toBeInTheDocument();
+    expect(screen.getByText('Choose a username')).toBeInTheDocument();
+    expect(screen.getByText('Enter your email')).toBeInTheDocument();
     expect(screen.getByLabelText(/^username/i)).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(screen.getByLabelText(/^username/i), 'ab');
+    expect(screen.getByText('Username must be at least 3 characters')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/^password/i), 'password1');
     await userEvent.type(screen.getByLabelText(/confirm password/i), 'nope');
     await userEvent.click(screen.getByRole('button', { name: /register/i }));

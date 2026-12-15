@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import PlayerSeat from './PlayerSeat';
 import TrickArea from './TrickArea';
 import TrickResult from './TrickResult';
@@ -7,6 +8,8 @@ import { POSITIONS, relativeSeat } from '../../utils/cards';
 
 /** Felt table with the 4 seats positioned relative to me (anticlockwise), the live trick and a deck stack. */
 export default function GameTable({ game, presence = {}, trickResult, onTrickDone, deadline = null }) {
+  const [trickPhase, setTrickPhase] = useState(null);
+  useEffect(() => { if (!trickResult) setTrickPhase(null); }, [trickResult]);
   if (!game) return null;
   const { players = [], mySeat = 0, currentTurnSeat, dealerSeat, bidding, currentTrick, phase, lastTrick } = game;
   const showDeck = ['FIRST_CARD_DISTRIBUTION', 'SECOND_CARD_DISTRIBUTION', 'GAME_STARTING'].includes(phase);
@@ -35,9 +38,9 @@ export default function GameTable({ game, presence = {}, trickResult, onTrickDon
           <CardDeck count={4} />
         </div>
       )}
-      <TrickArea plays={currentTrick?.plays || []} mySeat={mySeat} winnerSeat={trickResult?.winnerSeat ?? null} />
+      <TrickArea plays={currentTrick?.plays?.length ? currentTrick.plays : (trickResult?.plays || [])} mySeat={mySeat} winnerSeat={trickResult?.winnerSeat ?? null} sweep={!!trickResult && trickPhase !== null && trickPhase !== 'hold'} />
       <LastTrickPeek lastTrick={lastTrick} players={players} />
-      <TrickResult result={trickResult} players={players} mySeat={mySeat} onDone={onTrickDone} />
+      <TrickResult result={trickResult} players={players} mySeat={mySeat} onDone={onTrickDone} onPhase={setTrickPhase} />
     </div>
   );
 }

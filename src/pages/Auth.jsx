@@ -20,7 +20,8 @@ import { selectIsAuthenticated } from '../features/auth/authSlice';
 import { AnimatedBackground } from '../components/fx/Fx';
 import PlayingCard from '../components/game/PlayingCard';
 
-const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { normMobile } from '../utils/validate';
+import { useValidatedForm, serverErrors, StrengthMeter, FieldError, errText } from './authForms';
 
 function useAuthForm() {
   const dispatch = useDispatch();
@@ -110,34 +111,25 @@ const AuthError = ({ children }) => (children ? <div className="auth-msg auth-ms
 export function Login() {
   const { dispatch, auth, loading } = useAuthForm();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ identifier: '', password: '' });
-  const [errors, setErrors] = useState({});
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const check = (f) => {
-    const er = {};
-    if (!f.identifier.trim()) er.identifier = 'Enter your username, email or mobile';
-    if (!f.password) er.password = 'Enter your password';
-    return er;
-  };
-  const blur = (k) => () => setErrors((prev) => ({ ...prev, [k]: check(form)[k] }));
+  const f = useValidatedForm({ identifier: '', password: '' }, { identifier: 'identifier', password: 'loginPassword' });
+  const { fieldErr, boxErr } = serverErrors(auth.error, f, []);
   const submit = async (e) => {
     e.preventDefault();
-    const er = check(form);
-    setErrors(er);
-    if (Object.keys(er).length) return;
+    if (loading || !f.submitCheck()) return;
     try {
-      await dispatch(login({ identifier: form.identifier.trim(), password: form.password })).unwrap();
+      await dispatch(login({ identifier: f.values.identifier.trim(), password: f.values.password })).unwrap();
+      toast.success('Welcome back!');
       navigate('/', { replace: true });
-    } catch {
-      /* error shown from state */
+    } catch (err) {
+      toast.error(errText(err, 'Login failed. Check your details and try again.'));
     }
   };
   return (
     <AuthShell onSubmit={submit} title="Welcome Back" subtitle="Login to your account" divider label="Login">
-      <AuthInput id="identifier" label="Username, email or mobile" icon={faUser} value={form.identifier} onChange={set('identifier')} onBlur={blur('identifier')} error={errors.identifier} autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus />
-      <AuthInput id="password" label="Password" icon={faLock} password value={form.password} onChange={set('password')} onBlur={blur('password')} error={errors.password} autoComplete="current-password" />
-      <AuthError>{auth.error}</AuthError>
-      <button className="auth-btn auth-btn--gold" type="submit" disabled={loading}>
+      <AuthInput id="identifier" label="Username, email or mobile" icon={faUser} value={f.values.identifier} onChange={f.set('identifier')} onBlur={f.blur('identifier')} error={fieldErr('identifier')} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={160} autoFocus />
+      <AuthInput id="password" label="Password" icon={faLock} password value={f.values.password} onChange={f.set('password')} onBlur={f.blur('password')} error={fieldErr('password')} autoComplete="current-password" maxLength={100} />
+      <AuthError>{boxErr}</AuthError>
+      <button className="auth-btn auth-btn--gold" type="submit" disabled={loading} aria-busy={loading}>
         <FontAwesomeIcon icon={faPlay} /> {loading ? 'Signing in...' : 'Login'}
       </button>
       <Link to="/otp" className="auth-btn auth-btn--green"><FontAwesomeIcon icon={faMobileScreenButton} /> Login with mobile OTP</Link>
@@ -153,43 +145,35 @@ export function Login() {
 export function Register() {
   const { dispatch, auth, loading } = useAuthForm();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ username: '', email: '', mobile: '', password: '', confirm: '' });
-  const [errors, setErrors] = useState({});
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const check = (f) => {
-    const er = {};
-    if (f.username.trim().length < 3) er.username = 'Username must be at least 3 characters';
-    if (!emailRe.test(f.email)) er.email = 'Enter a valid email';
-    if (f.mobile && !/^\+?\d{8,15}$/.test(f.mobile)) er.mobile = 'Enter a valid mobile number';
-    if (f.password.length < 8) er.password = 'Password must be at least 8 characters';
-    if (f.password !== f.confirm) er.confirm = 'Passwords do not match';
-    return er;
-  };
-  const blur = (k) => () => setErrors((prev) => ({ ...prev, [k]: check(form)[k] }));
+  const f = useValidatedForm(
+    { username: '', email: '', mobile: '', password: '', confirm: '' },
+    { username: 'username', email: 'email', mobile: 'mobileOptional', password: 'newPassword', confirm: 'confirm' },
+  );
+  const { fieldErr, boxErr } = serverErrors(auth.error, f, ['username', 'email', 'mobile', 'password']);
   const submit = async (e) => {
     e.preventDefault();
-    const er = check(form);
-    setErrors(er);
-    if (Object.keys(er).length) return;
-    const body = { username: form.username.trim(), email: form.email.trim(), password: form.password };
-    if (form.mobile) body.mobile = form.mobile;
+    if (loading || !f.submitCheck()) return;
+    const v = f.values;
+    const body = { username: v.username.trim(), email: v.email.trim().toLowerCase(), password: v.password };
+    if (v.mobile.trim()) body.mobile = normMobile(v.mobile);
     try {
       await dispatch(register(body)).unwrap();
       toast.success('Account created');
       navigate('/profile-setup', { replace: true });
-    } catch {
-      /* shown from state */
+    } catch (err) {
+      toast.error(errText(err, 'Could not create the account. Try again.'));
     }
   };
   return (
     <AuthShell onSubmit={submit} back="/login" small title="Create Account" subtitle="Join now and start playing 29 Card Game" label="Create account">
-      <AuthInput id="username" label="Username" icon={faUser} value={form.username} onChange={set('username')} onBlur={blur('username')} error={errors.username} autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus />
-      <AuthInput id="email" type="email" inputMode="email" label="Email" icon={faEnvelope} value={form.email} onChange={set('email')} onBlur={blur('email')} error={errors.email} autoComplete="email" autoCapitalize="none" />
-      <AuthInput id="mobile" type="tel" inputMode="tel" label="Mobile (optional)" icon={faMobileScreenButton} value={form.mobile} onChange={set('mobile')} onBlur={blur('mobile')} error={errors.mobile} autoComplete="tel" />
-      <AuthInput id="password" label="Password" icon={faLock} password hint="At least 8 characters" value={form.password} onChange={set('password')} onBlur={blur('password')} error={errors.password} autoComplete="new-password" />
-      <AuthInput id="confirm" label="Confirm password" icon={faLock} password value={form.confirm} onChange={set('confirm')} onBlur={blur('confirm')} error={errors.confirm} autoComplete="new-password" />
-      <AuthError>{auth.error}</AuthError>
-      <button className="auth-btn auth-btn--gold" type="submit" disabled={loading}>
+      <AuthInput id="username" label="Username" icon={faUser} hint="3-30 letters, numbers, _ . -" value={f.values.username} onChange={f.set('username')} onBlur={f.blur('username')} error={fieldErr('username')} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={30} autoFocus />
+      <AuthInput id="email" type="email" inputMode="email" label="Email" icon={faEnvelope} value={f.values.email} onChange={f.set('email')} onBlur={f.blur('email')} error={fieldErr('email')} autoComplete="email" autoCapitalize="none" maxLength={160} />
+      <AuthInput id="mobile" type="tel" inputMode="tel" label="Mobile (optional)" icon={faMobileScreenButton} value={f.values.mobile} onChange={f.set('mobile')} onBlur={f.blur('mobile')} error={fieldErr('mobile')} autoComplete="tel" maxLength={18} />
+      <AuthInput id="password" label="Password" icon={faLock} password hint="8+ characters, with a letter and a number" value={f.values.password} onChange={f.set('password')} onBlur={f.blur('password')} error={fieldErr('password')} autoComplete="new-password" maxLength={100} />
+      <StrengthMeter value={f.values.password} />
+      <AuthInput id="confirm" label="Confirm password" icon={faLock} password value={f.values.confirm} onChange={f.set('confirm')} onBlur={f.blur('confirm')} error={fieldErr('confirm')} autoComplete="new-password" maxLength={100} />
+      <AuthError>{boxErr}</AuthError>
+      <button className="auth-btn auth-btn--gold" type="submit" disabled={loading} aria-busy={loading}>
         <FontAwesomeIcon icon={faUserPlus} /> {loading ? 'Creating...' : 'Register'}
       </button>
       <p className="auth-foot">Already have an account? <Link to="/login">Login</Link></p>
@@ -200,36 +184,44 @@ export function Register() {
 export function MobileLogin() {
   const { dispatch, auth, loading } = useAuthForm();
   const navigate = useNavigate();
-  const [mobile, setMobile] = useState('');
-  const [otp, setOtp] = useState('');
-  const [err, setErr] = useState('');
   const sent = auth.otpSent;
+  const f = useValidatedForm({ mobile: '', otp: '' }, sent ? { mobile: 'mobile', otp: 'otp' } : { mobile: 'mobile' });
+  const { fieldErr, boxErr } = serverErrors(auth.error, f, sent ? ['mobile', 'otp'] : ['mobile']);
   const send = async (e) => {
-    e.preventDefault();
-    if (!/^\+?\d{8,15}$/.test(mobile)) return setErr('Enter a valid mobile number');
-    setErr('');
-    dispatch(requestOtp(mobile));
+    if (e) e.preventDefault();
+    if (loading || !f.submitCheck()) return;
+    try {
+      await dispatch(requestOtp(normMobile(f.values.mobile))).unwrap();
+      toast.success('Code sent to your mobile');
+    } catch (err) {
+      toast.error(errText(err, 'Could not send the code. Try again.'));
+    }
   };
   const verify = async (e) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(otp)) return setErr('Enter the 6-digit code you received');
-    setErr('');
+    if (loading || !f.submitCheck()) return;
     try {
-      await dispatch(verifyOtp({ mobile, otp })).unwrap();
+      await dispatch(verifyOtp({ mobile: normMobile(f.values.mobile), otp: String(f.values.otp).trim() })).unwrap();
+      toast.success('Welcome!');
       navigate('/', { replace: true });
-    } catch {
-      /* state */
+    } catch (err) {
+      toast.error(errText(err, 'That code did not work. Try again.'));
     }
   };
   return (
     <AuthShell onSubmit={sent ? verify : send} back="/login" small title="Login with mobile" subtitle={sent ? 'Enter the 6-digit code we sent you' : 'We will send a one-time code to your mobile'} label="Login with mobile">
-      <AuthInput id="mobile" type="tel" inputMode="tel" label="Mobile number" icon={faMobileScreenButton} value={mobile} onChange={(e) => setMobile(e.target.value)} disabled={sent} autoComplete="tel" autoFocus={!sent} />
-      {sent && <OtpInput value={otp} onChange={setOtp} autoFocus />}
-      <AuthError>{err || auth.error}</AuthError>
-      <button className="auth-btn auth-btn--gold" type="submit" disabled={loading}>
-        <FontAwesomeIcon icon={sent ? faPlay : faPaperPlane} /> {sent ? 'Verify OTP' : 'Send OTP'}
+      <AuthInput id="mobile" type="tel" inputMode="tel" label="Mobile number" icon={faMobileScreenButton} hint={sent ? null : '8-15 digits, e.g. +919876543210'} value={f.values.mobile} onChange={f.set('mobile')} onBlur={f.blur('mobile')} error={fieldErr('mobile')} disabled={sent} autoComplete="tel" maxLength={18} autoFocus={!sent} />
+      {sent && (
+        <div className={`auth-field ${fieldErr('otp') ? 'auth-field--error' : ''}`}>
+          <OtpInput value={f.values.otp} onChange={f.set('otp')} autoFocus />
+          <FieldError id="otp" error={fieldErr('otp')} />
+        </div>
+      )}
+      <AuthError>{boxErr}</AuthError>
+      <button className="auth-btn auth-btn--gold" type="submit" disabled={loading} aria-busy={loading}>
+        <FontAwesomeIcon icon={sent ? faPlay : faPaperPlane} /> {loading ? 'Please wait...' : sent ? 'Verify OTP' : 'Send OTP'}
       </button>
-      {sent && <button type="button" className="auth-btn auth-btn--green" onClick={() => dispatch(requestOtp(mobile))}>Resend OTP</button>}
+      {sent && <button type="button" className="auth-btn auth-btn--green" disabled={loading} onClick={() => send()}>Resend OTP</button>}
       <p className="auth-foot"><Link to="/login">Use password instead</Link></p>
     </AuthShell>
   );
@@ -237,13 +229,17 @@ export function MobileLogin() {
 
 export function ForgotPassword() {
   const { dispatch, auth, loading } = useAuthForm();
-  const [email, setEmail] = useState('');
-  const [err, setErr] = useState('');
-  const submit = (e) => {
+  const f = useValidatedForm({ email: '' }, { email: 'email' });
+  const { fieldErr, boxErr } = serverErrors(auth.error, f, ['email']);
+  const submit = async (e) => {
     e.preventDefault();
-    if (!emailRe.test(email)) return setErr('Enter a valid email');
-    setErr('');
-    dispatch(forgotPassword(email));
+    if (loading || !f.submitCheck()) return;
+    try {
+      await dispatch(forgotPassword(f.values.email.trim().toLowerCase())).unwrap();
+      toast.success('Check your email for the reset link');
+    } catch (err) {
+      toast.error(errText(err, 'Could not send the link. Try again.'));
+    }
   };
   return (
     <AuthShell onSubmit={submit} back="/login" small title="Forgot Password" subtitle={auth.resetSent ? null : 'Enter your registered email to receive a password reset link'} label="Forgot password">
@@ -251,10 +247,10 @@ export function ForgotPassword() {
         <p className="auth-sent" role="status"><FontAwesomeIcon icon={faPaperPlane} /> If that email exists, a reset link has been sent.</p>
       ) : (
         <>
-          <AuthInput id="email" type="email" inputMode="email" label="Email" icon={faEnvelope} value={email} onChange={(e) => setEmail(e.target.value)} error={err || undefined} autoComplete="email" autoCapitalize="none" autoFocus />
-          <AuthError>{auth.error}</AuthError>
-          <button className="auth-btn auth-btn--gold" type="submit" disabled={loading}>
-            <FontAwesomeIcon icon={faPaperPlane} /> Send Reset Link
+          <AuthInput id="email" type="email" inputMode="email" label="Email" icon={faEnvelope} value={f.values.email} onChange={f.set('email')} onBlur={f.blur('email')} error={fieldErr('email')} autoComplete="email" autoCapitalize="none" maxLength={160} autoFocus />
+          <AuthError>{boxErr}</AuthError>
+          <button className="auth-btn auth-btn--gold" type="submit" disabled={loading} aria-busy={loading}>
+            <FontAwesomeIcon icon={faPaperPlane} /> {loading ? 'Sending...' : 'Send Reset Link'}
           </button>
         </>
       )}

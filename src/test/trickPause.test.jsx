@@ -21,6 +21,9 @@ describe('TrickResult overlay timing', () => {
   it('shows name, points, team colour and the 4 cards, sweeps near the end and ends exactly at the pause', () => {
     const onDone = vi.fn();
     render(<TrickResult result={result} players={players} mySeat={0} onDone={onDone} />);
+    // pause 2000: the 4 cards stay on the table 500 ms (keeps 1500 ms for the message)
+    expect(screen.queryByTestId('trick-result')).toBeNull();
+    act(() => { vi.advanceTimersByTime(500); });
     const el = screen.getByTestId('trick-result');
     expect(el).toHaveTextContent('bob wins the trick');
     expect(el).toHaveTextContent('+7 pts');
@@ -28,7 +31,7 @@ describe('TrickResult overlay timing', () => {
     expect(el).toHaveClass('trick-result--theirs');
     expect(el.querySelectorAll('.trick-result__card')).toHaveLength(4);
     expect(el).toHaveAttribute('data-phase', 'show');
-    act(() => { vi.advanceTimersByTime(1500); });
+    act(() => { vi.advanceTimersByTime(1000); });
     expect(screen.getByTestId('trick-result')).toHaveAttribute('data-phase', 'show');
     expect(onDone).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(100); }); // 1600 > 2000 - 450

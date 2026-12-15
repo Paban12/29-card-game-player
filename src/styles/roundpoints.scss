@@ -1,0 +1,30 @@
+// Current-round points bar (premium gold glass).
+.rpts {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  margin: 6px 8px 0; padding: 8px 12px; border-radius: 16px; color: #fff;
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, rgba(8, 40, 28, 0.92), rgba(3, 20, 14, 0.92)) padding-box,
+    linear-gradient(135deg, #fff3b0, #f6c935 35%, #a8700d 65%, #ffe27a) border-box;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 14px rgba(242, 193, 59, 0.18);
+}
+.rpts__team { display: flex; flex-direction: column; align-items: center; min-width: 58px; line-height: 1.1; }
+.rpts__label { font-size: 10px; letter-spacing: 0.4px; text-transform: uppercase; opacity: 0.8; }
+.rpts__num { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.rpts__team--A .rpts__num { color: #7fb2ff; text-shadow: 0 0 10px rgba(79, 134, 255, 0.6); }
+.rpts__team--B .rpts__num { color: #ffb36b; text-shadow: 0 0 10px rgba(255, 150, 60, 0.6); }
+.rpts__team.is-mine .rpts__label { color: #ffe083; opacity: 1; font-weight: 800; }
+.rpts__sub { font-size: 10px; opacity: 0.7; }
+.rpts__mid { min-width: 0; text-align: center; }
+.rpts__title { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: #ffe083; text-transform: uppercase; }
+.rpts__bar { position: relative; height: 8px; margin: 5px 0 4px; border-radius: 6px; overflow: visible;
+  background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.rpts__fill { position: absolute; top: 0; bottom: 0; border-radius: 6px; transition: width 0.6s cubic-bezier(0.22, 0.9, 0.3, 1); }
+.rpts__fill--A { left: 0; background: linear-gradient(90deg, #2d63d8, #7fb2ff); }
+.rpts__fill--B { right: 0; background: linear-gradient(270deg, #d9721a, #ffb36b); }
+.rpts__target { position: absolute; top: -4px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px;
+  background: #ffe083; box-shadow: 0 0 8px #f2c13b; }
+.rpts__target--B { margin-left: 0; margin-right: -1.5px; }
+.rpts__meta { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; b { color: #ffe083; } }
+.rpts__made { color: #6ee7a8; font-weight: 800; }
+@media (max-width: 380px) { .rpts { gap: 6px; padding: 6px 8px; } .rpts__num { font-size: 18px; } .rpts__team { min-width: 48px; } }
+@media (prefers-reduced-motion: reduce) { .rpts__fill { transition: none; } }

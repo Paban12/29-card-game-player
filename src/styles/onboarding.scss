@@ -125,3 +125,17 @@ $ob-gold-2: #ffe083;
 }
 
 
+
+// Get Started: compact gold pill with a moving gold shine and an arrow badge.
+.ob .ob__start {
+  position: relative; overflow: hidden; width: auto; max-width: none; min-height: 46px; padding: 0 8px 0 26px;
+  display: inline-flex; align-items: center; gap: 12px; border-radius: 999px; font-size: 17px; font-weight: 800; color: #2a1a00;
+  background: linear-gradient(180deg, #fff0a8 0%, #f6c935 45%, #d18f17 100%);
+  box-shadow: 0 0 0 1px #fff3c0 inset, 0 0 0 2px rgba(168, 112, 13, 0.9), 0 6px 18px rgba(242, 193, 59, 0.45), 0 0 22px rgba(242, 193, 59, 0.35);
+  span { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; border-radius: 50%;
+    font-size: 22px; line-height: 1; color: #ffe27a; background: radial-gradient(circle at 35% 30%, #3a2a08, #1a1203); box-shadow: inset 0 0 0 1px rgba(255, 226, 122, 0.6); }
+  &::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 30%; transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 246, 200, 0.85), transparent); animation: obBtnShine 2.8s ease-in-out infinite; }
+  &:hover span { transform: translateX(2px); }
+}
+@keyframes obBtnShine { 0%, 40% { left: -40%; } 85%, 100% { left: 130%; } }

@@ -93,3 +93,13 @@ $a-green-line: rgba(120, 160, 90, 0.5);
 @keyframes authIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .auth-panel { animation: none; } .auth-btn, .auth-input { transition: none; } }
 @media (max-width: 360px) { .auth-page { padding: 12px 10px; } .auth-panel { padding: 22px 14px 18px; } .auth-input__toggle { padding: 0 10px; } .auth-input__icon { margin-left: 12px; } .auth-links a { font-size: 0.9rem; gap: 6px; } .auth-title { font-size: 1.6rem; } }
+
+// Password strength meter on Create Account.
+.auth-strength { display: flex; align-items: center; gap: 8px; margin: -4px 4px 2px; font-size: 0.78rem; color: #cfd8c8;
+  &__bar { display: flex; gap: 4px; flex: 1; i { flex: 1; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); transition: background 0.25s; } }
+  &--1 i.on { background: #ef4444; } &--2 i.on { background: #f59e0b; } &--3 i.on { background: #a3e635; } &--4 i.on { background: #22c55e; }
+  &__label { min-width: 56px; text-align: right; font-weight: 700; }
+}
+.auth-field--error .auth-input { animation: authShake 0.3s ease-in-out; }
+@keyframes authShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .auth-field--error .auth-input { animation: none; } }
